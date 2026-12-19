@@ -1,0 +1,136 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { onAuthStateChanged, signOut } from "firebase/auth";
+import type { User } from "firebase/auth";
+import { auth } from "@/lib/firebase";
+import { API_BASE_URL, formatRole } from "@/lib/api";
+import type { PendingSignupProfile, ServerProfile } from "@/lib/api";
+import AuthScreen from "@/components/AuthScreen";
+import DashboardScreen from "@/components/DashboardScreen";
+
+export default function IndexScreen() {
+  const pendingSignupRef = useRef<PendingSignupProfile | null>(null);
+  const [initializing, setInitializing] = useState(true);
+  const [user, setUser] = useState<User | null>(null);
+  const [profile, setProfile] = useState<ServerProfile | null>(null);
+  const [syncError, setSyncError] = useState("");
+
+  const syncProfileWithServer = useCallback(
+    async (firebaseUser: User, pending?: PendingSignupProfile | null) => {
+      setSyncError("");
+      try {
+        const idToken = await firebaseUser.getIdToken();
+        const body = pending
+          ? {
+              full_name: pending.full_name,
+              phone: pending.phone,
+              role: pending.role,
+            }
+          : firebaseUser.displayName
+            ? { full_name: firebaseUser.displayName }
+            : {};
+
+        const response = await fetch(`${API_BASE_URL}/auth/sync`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${idToken}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(body),
+        });
+
+        if (!response.ok) {
+          const errorBody = await response.json().catch(() => null);
+          setSyncError(
+            errorBody?.detail || "Unable to load your profile right now."
+          );
+          return;
+        }
+
+        const data: ServerProfile = await response.json();
+        setProfile(data);
+      } catch {
+        setSyncError(`Unable to reach backend at ${API_BASE_URL}.`);
+      }
+    },
+    []
+  );
+
+  useEffect(() => {
+    let active = true;
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      if (!active) return;
+      setUser(currentUser);
+      setInitializing(false);
+
+      if (currentUser) {
+        const pending = pendingSignupRef.current;
+        pendingSignupRef.current = null;
+        void syncProfileWithServer(currentUser, pending);
+      } else {
+        setProfile(null);
+        setSyncError("");
+      }
+    });
+
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [syncProfileWithServer]);
+
+  const handleSignOut = async () => {
+    try {
+      await signOut(auth);
+    } catch {
+      setSyncError("Could not sign out. Please try again.");
+    }
+  };
+
+  if (initializing) {
+    return (
+      <View style={styles.loading}>
+        <ActivityIndicator size="large" color="#00c389" />
+      </View>
+    );
+  }
+
+  if (!user) {
+    return (
+      <AuthScreen
+        onPendingSignup={(pending) => {
+          pendingSignupRef.current = pending;
+        }}
+      />
+    );
+  }
+
+  const displayName =
+    profile?.full_name ||
+    user.displayName ||
+    user.email?.split("@")[0] ||
+    "EVCare User";
+
+  return (
+    <DashboardScreen
+      user={{
+        displayName,
+        email: profile?.email || user.email || "",
+        roleLabel: formatRole(profile?.role || "ev_owner"),
+        phone: profile?.phone,
+      }}
+      getIdToken={() => user.getIdToken()}
+      syncError={syncError}
+      onSignOut={() => void handleSignOut()}
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  loading: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#f3faf7",
+  },
+});
