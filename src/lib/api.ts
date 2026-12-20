@@ -61,6 +61,7 @@ export interface ApiVehicle {
   location: string;
   image_key: ImageKey;
   color_hex: string;
+  photo_data?: string | null;
   health_label: string;
 }
 
@@ -74,6 +75,7 @@ export interface EVVehicle {
   location: string;
   healthLabel: string;
   imageKey: ImageKey;
+  photoData?: string | null;
   vehicleType?: "car" | "scooter";
   plateNumber?: string | null;
   year?: number | null;
@@ -366,6 +368,7 @@ export const mapApiVehicle = (v: ApiVehicle): EVVehicle => ({
   location: v.location,
   healthLabel: v.health_label,
   imageKey: VEHICLE_ASSETS[v.image_key] ? v.image_key : "byd-atto-3",
+  photoData: v.photo_data ?? null,
   vehicleType: VEHICLE_ASSETS[v.image_key]?.type || "car",
   plateNumber: v.plate_number,
   year: v.year,
@@ -374,4 +377,6 @@ export const mapApiVehicle = (v: ApiVehicle): EVVehicle => ({
 export const formatRole = (role: string) =>
   role === "mechanic" || role === "service_center"
     ? "Service Center / Mechanic"
+    : role === "partner"
+    ? "Service Partner"
     : "EV Owner";
