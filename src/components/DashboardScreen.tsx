@@ -17,10 +17,12 @@ import * as Location from "expo-location";
 import type { LocationSubscription } from "expo-location";
 import {
   API_BASE_URL,
+  DEFAULT_SERVICE_REQUESTS,
   EMERGENCY_TYPES,
   INITIAL_VEHICLES,
   ISSUE_CATEGORIES,
   VEHICLE_ASSETS,
+  formatIssueStatus,
   mapApiVehicle,
 } from "@/lib/api";
 import type {
@@ -128,11 +130,14 @@ export default function DashboardScreen({
   const [lang, setLang] = useState<Lang>("en");
 
   const [savedVehicles, setSavedVehicles] = useState<EVVehicle[]>([]);
+  const [vehicleCategory, setVehicleCategory] = useState<"car" | "scooter">(
+    "car"
+  );
+  const [newEvCategory, setNewEvCategory] = useState<"car" | "scooter">("car");
   const [selectedId, setSelectedId] = useState<string>(INITIAL_VEHICLES[0].id);
   const [issues, setIssues] = useState<ServiceIssue[]>([]);
   const [sosRequests, setSosRequests] = useState<EmergencyRequest[]>([]);
   const [garageLoaded, setGarageLoaded] = useState(false);
-  const [garageError, setGarageError] = useState("");
 
   // Modals
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -152,11 +157,15 @@ export default function DashboardScreen({
   const [evError, setEvError] = useState("");
 
   // Issue form
+  const [requestTab, setRequestTab] = useState<"new" | "list">("new");
+  const [selectedRequest, setSelectedRequest] = useState<ServiceIssue | null>(
+    null
+  );
   const [issueVehicleId, setIssueVehicleId] = useState<string>("");
   const [issueTitle, setIssueTitle] = useState("");
   const [issueCategory, setIssueCategory] = useState<IssueCategory>("general");
-  const [issueOffer, setIssueOffer] = useState("3500");
-  const [issueLocation, setIssueLocation] = useState("Lahore");
+  const [issueOffer, setIssueOffer] = useState("5000");
+  const [issueLocation, setIssueLocation] = useState("");
   const [issueDesc, setIssueDesc] = useState("");
   const [issueBusy, setIssueBusy] = useState(false);
   const [issueNotice, setIssueNotice] = useState<{
@@ -194,8 +203,38 @@ export default function DashboardScreen({
 
   const hasSavedVehicles = savedVehicles.length > 0;
   const vehicles = hasSavedVehicles ? savedVehicles : INITIAL_VEHICLES;
+  const filteredVehicles = vehicles.filter((v) =>
+    vehicleCategory === "scooter"
+      ? v.vehicleType === "scooter"
+      : v.vehicleType !== "scooter"
+  );
+  const activeList = filteredVehicles.length > 0 ? filteredVehicles : vehicles;
+  const displayedRequests =
+    issues.length > 0 ? issues : DEFAULT_SERVICE_REQUESTS;
   const selectedEv =
-    vehicles.find((v) => v.id === selectedId) ?? vehicles[0];
+    activeList.find((v) => v.id === selectedId) ?? activeList[0];
+
+  const switchVehicleCategory = (nextCat: "car" | "scooter") => {
+    setVehicleCategory(nextCat);
+    const matches = vehicles.filter((v) =>
+      nextCat === "scooter"
+        ? v.vehicleType === "scooter"
+        : v.vehicleType !== "scooter"
+    );
+    const fallbackMatches = INITIAL_VEHICLES.filter((v) =>
+      nextCat === "scooter"
+        ? v.vehicleType === "scooter"
+        : v.vehicleType !== "scooter"
+    );
+    const target = matches[0] ?? fallbackMatches[0];
+    if (target) {
+      setSelectedId(target.id);
+      setIssueVehicleId(target.serverId ? String(target.serverId) : "");
+      if (!issueLocation.trim()) {
+        setIssueLocation(target.location);
+      }
+    }
+  };
   const latestOpenIssue =
     issues.find((i) => i.status === "open" || i.status === "bidding") ?? null;
   const activeSos =
@@ -237,7 +276,6 @@ export default function DashboardScreen({
         ]);
         if (!active) return;
         if (!vRes.ok || !iRes.ok) {
-          setGarageError("Could not load saved garage data from the server.");
           return;
         }
         const vData: ApiVehicle[] = await vRes.json();
@@ -247,18 +285,13 @@ export default function DashboardScreen({
         setSavedVehicles(mapped);
         setIssues(iData);
         setSosRequests(eData);
-        setGarageError("");
         if (mapped.length > 0) {
           setSelectedId(mapped[0].id);
           setIssueVehicleId(String(mapped[0].serverId));
           setIssueLocation(mapped[0].location);
         }
       } catch {
-        if (active) {
-          setGarageError(
-            `Backend server unreachable at ${API_BASE_URL}. Start FastAPI to sync EVs, issues, and SOS.`
-          );
-        }
+        // Silently fall back to preview data until server is reachable.
       } finally {
         if (active) setGarageLoaded(true);
       }
@@ -312,10 +345,9 @@ export default function DashboardScreen({
       setIssueLocation(created.location);
       setNewEvName("");
       setNewEvPlate("");
-      setGarageError("");
       setAddEvOpen(false);
     } catch {
-      setEvError(`Could not reach backend at ${API_BASE_URL}.`);
+      setEvError("Unable to connect right now. Please try again in a moment.");
     } finally {
       setEvBusy(false);
     }
@@ -337,7 +369,7 @@ export default function DashboardScreen({
       });
       if (issueVehicleId === String(ev.serverId)) setIssueVehicleId("");
     } catch {
-      setGarageError("Could not remove vehicle right now.");
+      // Ignore transient delete errors.
     }
   };
 
@@ -355,6 +387,22 @@ export default function DashboardScreen({
       return;
     }
 
+    const activeCategory =
+      ISSUE_CATEGORIES.find((c) => c.value === issueCategory) ??
+      ISSUE_CATEGORIES[0];
+    const parsedOffer = Number(issueOffer);
+    if (
+      !issueOffer.trim() ||
+      !Number.isFinite(parsedOffer) ||
+      parsedOffer < activeCategory.minBudget
+    ) {
+      setIssueNotice({
+        type: "error",
+        text: `Minimum budget for ${activeCategory.label} is PKR ${activeCategory.minBudget.toLocaleString()}.`,
+      });
+      return;
+    }
+
     setIssueBusy(true);
     try {
       const response = await authFetch("/issues", {
@@ -364,7 +412,7 @@ export default function DashboardScreen({
           title: issueTitle.trim(),
           category: issueCategory,
           description: issueDesc.trim(),
-          offer_pkr: issueOffer.trim() ? Number(issueOffer) : null,
+          offer_pkr: Math.round(parsedOffer),
           location: issueLocation.trim() || selectedEv.location,
         }),
       });
@@ -382,12 +430,13 @@ export default function DashboardScreen({
       setIssueDesc("");
       setIssueNotice({
         type: "success",
-        text: "Service request saved!",
+        text: "Service request submitted!",
       });
+      setRequestTab("list");
     } catch {
       setIssueNotice({
         type: "error",
-        text: `Could not reach backend at ${API_BASE_URL}.`,
+        text: "Unable to connect right now. Please try again in a moment.",
       });
     } finally {
       setIssueBusy(false);
@@ -562,7 +611,7 @@ export default function DashboardScreen({
     } catch {
       setSosNotice({
         type: "error",
-        text: `Could not reach backend at ${API_BASE_URL}.`,
+        text: "Unable to connect right now. Please try again in a moment.",
       });
     } finally {
       setSosBusy(false);
@@ -616,194 +665,340 @@ export default function DashboardScreen({
     if (activeTab === "bidding") {
       return (
         <View style={styles.subCard}>
-          <Text style={styles.kickerBadge}>FIND MECHANIC</Text>
-          <Text style={styles.subTitle}>
-            Service Requests &amp; Issue Submission
-          </Text>
-          <Text style={styles.subDesc}>
-            Submit an EV repair issue with your proposed PKR budget and track
-            its status.
-          </Text>
+          <Pressable onPress={() => setActiveTab("dashboard")}>
+            <Text style={styles.smallBtnText}>← Back to Dashboard</Text>
+          </Pressable>
+          <Text style={styles.subTitle}>Service Requests</Text>
 
-          {garageError ? (
-            <View style={styles.warnBox}>
-              <Text style={styles.warnText}>{garageError}</Text>
-            </View>
-          ) : null}
-
-          <View style={styles.panel}>
-            <Text style={styles.panelTitle}>Post a Service Request</Text>
-
-            <Text style={styles.inputLabel}>Issue Title</Text>
-            <TextInput
-              style={styles.textInput}
-              placeholder="e.g., Brake inspection & coolant check"
-              placeholderTextColor="#9aa7b0"
-              value={issueTitle}
-              onChangeText={setIssueTitle}
-            />
-
-            <Text style={styles.inputLabel}>Category</Text>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.chipRow}
-            >
-              {ISSUE_CATEGORIES.map((cat) => (
-                <Pressable
-                  key={cat.value}
-                  style={[
-                    styles.selectChip,
-                    issueCategory === cat.value && styles.selectChipActive,
-                  ]}
-                  onPress={() => setIssueCategory(cat.value)}
-                >
-                  <Text
-                    style={[
-                      styles.selectChipText,
-                      issueCategory === cat.value &&
-                        styles.selectChipTextActive,
-                    ]}
-                  >
-                    {cat.label}
-                  </Text>
-                </Pressable>
-              ))}
-            </ScrollView>
-
-            <View style={styles.twoCol}>
-              <View style={styles.flex}>
-                <Text style={styles.inputLabel}>Budget (PKR)</Text>
-                <TextInput
-                  style={styles.textInput}
-                  keyboardType="numeric"
-                  value={issueOffer}
-                  onChangeText={setIssueOffer}
-                />
-              </View>
-              <View style={styles.flex}>
-                <Text style={styles.inputLabel}>City / Area</Text>
-                <TextInput
-                  style={styles.textInput}
-                  value={issueLocation}
-                  onChangeText={setIssueLocation}
-                />
-              </View>
-            </View>
-
-            <Text style={styles.inputLabel}>Description</Text>
-            <TextInput
-              style={[styles.textInput, styles.textArea]}
-              placeholder="Describe symptoms, warning lights, or service needed..."
-              placeholderTextColor="#9aa7b0"
-              value={issueDesc}
-              onChangeText={setIssueDesc}
-              multiline
-              textAlignVertical="top"
-            />
-
-            {issueNotice && (
-              <View
-                style={
-                  issueNotice.type === "success"
-                    ? styles.okBox
-                    : styles.errBox
-                }
-              >
-                <Text
-                  style={
-                    issueNotice.type === "success"
-                      ? styles.okText
-                      : styles.errText
-                  }
-                >
-                  {issueNotice.text}
-                </Text>
-              </View>
-            )}
-
+          <View style={{ flexDirection: "row", borderBottomWidth: 1, borderBottomColor: "#e5ecea" }}>
             <Pressable
-              style={[styles.ctaPrimary, issueBusy && styles.disabled]}
-              onPress={() => void handleCreateIssue()}
-              disabled={issueBusy}
+              onPress={() => setRequestTab("new")}
+              style={{
+                flex: 1,
+                paddingVertical: 12,
+                alignItems: "center",
+                borderBottomWidth: requestTab === "new" ? 3 : 0,
+                borderBottomColor: "#00b876",
+              }}
             >
-              {issueBusy ? (
-                <ActivityIndicator color="#ffffff" />
-              ) : (
-                <Text style={styles.ctaPrimaryText}>
-                  Submit Service Request
-                </Text>
-              )}
+              <Text
+                style={{
+                  fontWeight: requestTab === "new" ? "800" : "600",
+                  color: requestTab === "new" ? "#0b1730" : "#475569",
+                }}
+              >
+                New Request
+              </Text>
+            </Pressable>
+            <Pressable
+              onPress={() => setRequestTab("list")}
+              style={{
+                flex: 1,
+                paddingVertical: 12,
+                alignItems: "center",
+                borderBottomWidth: requestTab === "list" ? 3 : 0,
+                borderBottomColor: "#00b876",
+              }}
+            >
+              <Text
+                style={{
+                  fontWeight: requestTab === "list" ? "800" : "600",
+                  color: requestTab === "list" ? "#0b1730" : "#475569",
+                }}
+              >
+                My Requests ({displayedRequests.length})
+              </Text>
             </Pressable>
           </View>
 
-          <Text style={[styles.panelTitle, { marginTop: 18 }]}>
-            Your Service Requests ({issues.length})
-          </Text>
-          {issues.length === 0 ? (
-            <Text style={styles.subDesc}>
-              {garageLoaded
-                ? "No service requests yet."
-                : "Loading requests..."}
-            </Text>
-          ) : (
-            issues.map((issue) => (
-              <View key={issue.id} style={styles.listCard}>
-                <View style={styles.listTop}>
-                  <Text style={styles.listTitle}>{issue.title}</Text>
-                  <View style={styles.statusPill}>
-                    <Text style={styles.statusPillText}>
-                      {issue.status.toUpperCase()}
-                    </Text>
-                  </View>
-                </View>
-                <Text style={styles.listMeta}>
-                  {issue.category}
-                  {issue.vehicle_name ? ` · ${issue.vehicle_name}` : ""}
-                  {issue.offer_pkr !== null
-                    ? ` · PKR ${issue.offer_pkr.toLocaleString()}`
-                    : ""}
-                  {` · ${issue.location}`}
-                </Text>
-                <Text style={styles.listDesc}>{issue.description}</Text>
-                <View style={styles.actionRow}>
-                  {issue.status === "open" ? (
-                    <>
-                      <Pressable
-                        style={styles.smallBtn}
-                        onPress={() =>
-                          void handleIssueStatus(issue.id, "resolved")
-                        }
-                      >
-                        <Text style={styles.smallBtnText}>Mark Resolved</Text>
-                      </Pressable>
-                      <Pressable
-                        style={styles.smallBtn}
-                        onPress={() =>
-                          void handleIssueStatus(issue.id, "cancelled")
-                        }
-                      >
-                        <Text style={styles.smallBtnText}>Cancel</Text>
-                      </Pressable>
-                    </>
-                  ) : (
-                    <Pressable
-                      style={styles.smallBtn}
-                      onPress={() => void handleIssueStatus(issue.id, "open")}
-                    >
-                      <Text style={styles.smallBtnText}>Reopen</Text>
-                    </Pressable>
-                  )}
-                  <Pressable
-                    style={[styles.smallBtn, styles.smallBtnDanger]}
-                    onPress={() => void handleDeleteIssue(issue.id)}
+          {requestTab === "new" ? (
+            <View style={{ gap: 10, paddingTop: 6 }}>
+              <Text style={styles.inputLabel}>Vehicle</Text>
+              <Pressable
+                style={[
+                  styles.textInput,
+                  {
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                  },
+                ]}
+                onPress={() => setPickerOpen(true)}
+                accessibilityRole="button"
+                accessibilityLabel="Select vehicle"
+              >
+                <View
+                  style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
+                >
+                  <View
+                    style={[
+                      styles.evDot,
+                      { backgroundColor: selectedEv.color },
+                    ]}
+                  />
+                  <Text
+                    style={{
+                      fontSize: 13.5,
+                      fontWeight: "600",
+                      color: "#0f172a",
+                    }}
                   >
-                    <Text style={styles.smallBtnDangerText}>Delete</Text>
+                    {selectedEv.name}
+                    {selectedEv.plateNumber
+                      ? ` · ${selectedEv.plateNumber}`
+                      : ""}
+                  </Text>
+                </View>
+                <ChevronDownIcon />
+              </Pressable>
+
+              <Text style={styles.inputLabel}>Issue Title</Text>
+              <TextInput
+                style={styles.textInput}
+                placeholder="e.g. Brakes making noise"
+                placeholderTextColor="#9aa7b0"
+                value={issueTitle}
+                onChangeText={setIssueTitle}
+              />
+
+              <Text style={styles.inputLabel}>Category</Text>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.chipRow}
+              >
+                {ISSUE_CATEGORIES.map((cat) => (
+                  <Pressable
+                    key={cat.value}
+                    style={[
+                      styles.selectChip,
+                      issueCategory === cat.value && styles.selectChipActive,
+                    ]}
+                    onPress={() => {
+                      setIssueCategory(cat.value);
+                      setIssueOffer(String(cat.defaultBudget));
+                    }}
+                  >
+                    <Text
+                      style={[
+                        styles.selectChipText,
+                        issueCategory === cat.value &&
+                          styles.selectChipTextActive,
+                      ]}
+                    >
+                      {cat.label}
+                    </Text>
                   </Pressable>
+                ))}
+              </ScrollView>
+
+              <View style={styles.twoCol}>
+                <View style={styles.flex}>
+                  <Text style={styles.inputLabel}>
+                    Budget (PKR) · Min.{" "}
+                    {(
+                      ISSUE_CATEGORIES.find((c) => c.value === issueCategory)
+                        ?.minBudget ?? 1000
+                    ).toLocaleString()}
+                  </Text>
+                  <TextInput
+                    style={styles.textInput}
+                    placeholder="Enter amount"
+                    placeholderTextColor="#9aa7b0"
+                    keyboardType="numeric"
+                    value={issueOffer}
+                    onChangeText={setIssueOffer}
+                  />
+                </View>
+                <View style={styles.flex}>
+                  <Text style={styles.inputLabel}>City / Area</Text>
+                  <TextInput
+                    style={styles.textInput}
+                    placeholder="e.g. Model Town, Lahore"
+                    placeholderTextColor="#9aa7b0"
+                    value={issueLocation}
+                    onChangeText={setIssueLocation}
+                  />
                 </View>
               </View>
-            ))
+
+              <Text style={styles.inputLabel}>Issue Description</Text>
+              <TextInput
+                style={[styles.textInput, styles.textArea]}
+                placeholder="Describe the problem..."
+                placeholderTextColor="#9aa7b0"
+                value={issueDesc}
+                onChangeText={setIssueDesc}
+                multiline
+                textAlignVertical="top"
+              />
+
+              {issueNotice && (
+                <View
+                  style={
+                    issueNotice.type === "success"
+                      ? styles.okBox
+                      : styles.errBox
+                  }
+                >
+                  <Text
+                    style={
+                      issueNotice.type === "success"
+                        ? styles.okText
+                        : styles.errText
+                    }
+                  >
+                    {issueNotice.text}
+                  </Text>
+                </View>
+              )}
+
+              <Pressable
+                style={[styles.ctaPrimary, issueBusy && styles.disabled]}
+                onPress={() => void handleCreateIssue()}
+                disabled={issueBusy}
+              >
+                {issueBusy ? (
+                  <ActivityIndicator color="#ffffff" />
+                ) : (
+                  <Text style={styles.ctaPrimaryText}>
+                    Submit Service Request
+                  </Text>
+                )}
+              </Pressable>
+            </View>
+          ) : (
+            <View style={{ gap: 10, paddingTop: 4 }}>
+              {displayedRequests.map((issue) => (
+                <View key={issue.id} style={styles.listCard}>
+                  <View style={styles.listTop}>
+                    <Text style={styles.listTitle}>{issue.title}</Text>
+                    <View style={styles.statusPill}>
+                      <Text style={styles.statusPillText}>
+                        {formatIssueStatus(issue.status)}
+                      </Text>
+                    </View>
+                  </View>
+                  <Text style={styles.listMeta}>
+                    {issue.vehicle_name || selectedEv.name} · {issue.location}
+                  </Text>
+                  <Text style={styles.listDesc}>
+                    Budget PKR {(issue.offer_pkr ?? 0).toLocaleString()}
+                  </Text>
+                  <Pressable
+                    style={[
+                      styles.smallBtn,
+                      { alignSelf: "flex-start", borderColor: "#28b67a" },
+                    ]}
+                    onPress={() => setSelectedRequest(issue)}
+                  >
+                    <Text style={[styles.smallBtnText, { color: "#0f7a4d" }]}>
+                      View Details
+                    </Text>
+                  </Pressable>
+                </View>
+              ))}
+            </View>
           )}
+
+          <Modal
+            visible={selectedRequest !== null}
+            transparent
+            animationType="fade"
+            onRequestClose={() => setSelectedRequest(null)}
+          >
+            <View style={styles.modalBackdrop}>
+              <View style={styles.modalCard}>
+                {selectedRequest && (
+                  <>
+                    <View style={styles.listTop}>
+                      <Text style={styles.modalTitle}>
+                        {selectedRequest.title}
+                      </Text>
+                      <View style={styles.statusPill}>
+                        <Text style={styles.statusPillText}>
+                          {formatIssueStatus(selectedRequest.status)}
+                        </Text>
+                      </View>
+                    </View>
+                    <Text style={styles.listMeta}>
+                      {selectedRequest.vehicle_name || selectedEv.name} ·{" "}
+                      {selectedRequest.location}
+                    </Text>
+                    <Text style={styles.listDesc}>
+                      Budget PKR{" "}
+                      {(selectedRequest.offer_pkr ?? 0).toLocaleString()}
+                    </Text>
+                    <Text style={styles.listDesc}>
+                      {selectedRequest.description}
+                    </Text>
+                    {selectedRequest.id > 0 && (
+                      <View style={styles.actionRow}>
+                        {selectedRequest.status === "open" ? (
+                          <>
+                            <Pressable
+                              style={styles.smallBtn}
+                              onPress={() => {
+                                void handleIssueStatus(
+                                  selectedRequest.id,
+                                  "resolved"
+                                );
+                                setSelectedRequest(null);
+                              }}
+                            >
+                              <Text style={styles.smallBtnText}>
+                                Mark Completed
+                              </Text>
+                            </Pressable>
+                            <Pressable
+                              style={styles.smallBtn}
+                              onPress={() => {
+                                void handleIssueStatus(
+                                  selectedRequest.id,
+                                  "cancelled"
+                                );
+                                setSelectedRequest(null);
+                              }}
+                            >
+                              <Text style={styles.smallBtnText}>Cancel</Text>
+                            </Pressable>
+                          </>
+                        ) : (
+                          <Pressable
+                            style={styles.smallBtn}
+                            onPress={() => {
+                              void handleIssueStatus(
+                                selectedRequest.id,
+                                "open"
+                              );
+                              setSelectedRequest(null);
+                            }}
+                          >
+                            <Text style={styles.smallBtnText}>Reopen</Text>
+                          </Pressable>
+                        )}
+                        <Pressable
+                          style={[styles.smallBtn, styles.smallBtnDanger]}
+                          onPress={() => {
+                            void handleDeleteIssue(selectedRequest.id);
+                            setSelectedRequest(null);
+                          }}
+                        >
+                          <Text style={styles.smallBtnDangerText}>Delete</Text>
+                        </Pressable>
+                      </View>
+                    )}
+                    <Pressable
+                      style={styles.ctaPrimary}
+                      onPress={() => setSelectedRequest(null)}
+                    >
+                      <Text style={styles.ctaPrimaryText}>Close</Text>
+                    </Pressable>
+                  </>
+                )}
+              </View>
+            </View>
+          </Modal>
         </View>
       );
     }
@@ -1071,6 +1266,45 @@ export default function DashboardScreen({
 
             {/* EV Selector Row */}
             <View style={styles.selectorRow}>
+              <View style={styles.langToggle}>
+                <Pressable
+                  style={[
+                    styles.langBtn,
+                    vehicleCategory === "car" && {
+                      backgroundColor: "#00c389",
+                    },
+                  ]}
+                  onPress={() => switchVehicleCategory("car")}
+                >
+                  <Text
+                    style={[
+                      styles.langText,
+                      vehicleCategory === "car" && { color: "#ffffff" },
+                    ]}
+                  >
+                    EV Car
+                  </Text>
+                </Pressable>
+                <Pressable
+                  style={[
+                    styles.langBtn,
+                    vehicleCategory === "scooter" && {
+                      backgroundColor: "#00c389",
+                    },
+                  ]}
+                  onPress={() => switchVehicleCategory("scooter")}
+                >
+                  <Text
+                    style={[
+                      styles.langText,
+                      vehicleCategory === "scooter" && { color: "#ffffff" },
+                    ]}
+                  >
+                    EV Scooter
+                  </Text>
+                </Pressable>
+              </View>
+
               <Pressable
                 style={styles.evTrigger}
                 onPress={() => setPickerOpen(true)}
@@ -1208,41 +1442,86 @@ export default function DashboardScreen({
           onPress={() => setPickerOpen(false)}
         >
           <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Select EV</Text>
-            {vehicles.map((ev) => (
-              <View key={ev.id} style={styles.pickerRow}>
-                <Pressable
+            <Text style={styles.modalTitle}>
+              {vehicleCategory === "scooter"
+                ? "Select EV Scooter"
+                : "Select EV Car"}
+            </Text>
+            <View style={[styles.langToggle, { alignSelf: "flex-start" }]}>
+              <Pressable
+                style={[
+                  styles.langBtn,
+                  vehicleCategory === "car" && { backgroundColor: "#00c389" },
+                ]}
+                onPress={() => switchVehicleCategory("car")}
+              >
+                <Text
                   style={[
-                    styles.pickerItem,
-                    ev.id === selectedEv.id && styles.pickerItemActive,
+                    styles.langText,
+                    vehicleCategory === "car" && { color: "#ffffff" },
                   ]}
-                  onPress={() => {
-                    setSelectedId(ev.id);
-                    if (ev.serverId) {
-                      setIssueVehicleId(String(ev.serverId));
-                      setIssueLocation(ev.location);
-                    }
-                    setPickerOpen(false);
-                  }}
                 >
-                  <View
-                    style={[styles.evDot, { backgroundColor: ev.color }]}
-                  />
-                  <Text style={styles.pickerText}>{ev.name}</Text>
-                  {ev.id === selectedEv.id && (
-                    <Text style={styles.checkEmerald}>✓</Text>
-                  )}
-                </Pressable>
-                {ev.serverId && (
+                  EV Car
+                </Text>
+              </Pressable>
+              <Pressable
+                style={[
+                  styles.langBtn,
+                  vehicleCategory === "scooter" && {
+                    backgroundColor: "#00c389",
+                  },
+                ]}
+                onPress={() => switchVehicleCategory("scooter")}
+              >
+                <Text
+                  style={[
+                    styles.langText,
+                    vehicleCategory === "scooter" && { color: "#ffffff" },
+                  ]}
+                >
+                  EV Scooter
+                </Text>
+              </Pressable>
+            </View>
+            <ScrollView style={{ maxHeight: 340 }}>
+              {activeList.map((ev) => (
+                <View
+                  key={ev.id}
+                  style={[styles.pickerRow, { marginBottom: 6 }]}
+                >
                   <Pressable
-                    style={styles.delBtn}
-                    onPress={() => void handleDeleteVehicle(ev)}
+                    style={[
+                      styles.pickerItem,
+                      ev.id === selectedEv.id && styles.pickerItemActive,
+                    ]}
+                    onPress={() => {
+                      setSelectedId(ev.id);
+                      setIssueVehicleId(ev.serverId ? String(ev.serverId) : "");
+                      if (!issueLocation.trim()) {
+                        setIssueLocation(ev.location);
+                      }
+                      setPickerOpen(false);
+                    }}
                   >
-                    <Text style={styles.delBtnText}>×</Text>
+                    <View
+                      style={[styles.evDot, { backgroundColor: ev.color }]}
+                    />
+                    <Text style={styles.pickerText}>{ev.name}</Text>
+                    {ev.id === selectedEv.id && (
+                      <Text style={styles.checkEmerald}>✓</Text>
+                    )}
                   </Pressable>
-                )}
-              </View>
-            ))}
+                  {ev.serverId && (
+                    <Pressable
+                      style={styles.delBtn}
+                      onPress={() => void handleDeleteVehicle(ev)}
+                    >
+                      <Text style={styles.delBtnText}>×</Text>
+                    </Pressable>
+                  )}
+                </View>
+              ))}
+            </ScrollView>
             <Pressable
               style={[styles.ctaPrimary, { marginTop: 8 }]}
               onPress={() => {
@@ -1304,10 +1583,59 @@ export default function DashboardScreen({
             <View style={styles.modalCard}>
               <Text style={styles.modalTitle}>Add EV to Your Garage</Text>
 
+              <View style={[styles.langToggle, { alignSelf: "flex-start" }]}>
+                <Pressable
+                  style={[
+                    styles.langBtn,
+                    newEvCategory === "car" && { backgroundColor: "#00c389" },
+                  ]}
+                  onPress={() => {
+                    setNewEvCategory("car");
+                    setNewEvStyle("byd-atto-3");
+                    setNewEvRange("410");
+                  }}
+                >
+                  <Text
+                    style={[
+                      styles.langText,
+                      newEvCategory === "car" && { color: "#ffffff" },
+                    ]}
+                  >
+                    EV Car
+                  </Text>
+                </Pressable>
+                <Pressable
+                  style={[
+                    styles.langBtn,
+                    newEvCategory === "scooter" && {
+                      backgroundColor: "#00c389",
+                    },
+                  ]}
+                  onPress={() => {
+                    setNewEvCategory("scooter");
+                    setNewEvStyle("crown");
+                    setNewEvRange("100");
+                  }}
+                >
+                  <Text
+                    style={[
+                      styles.langText,
+                      newEvCategory === "scooter" && { color: "#ffffff" },
+                    ]}
+                  >
+                    EV Scooter
+                  </Text>
+                </Pressable>
+              </View>
+
               <Text style={styles.inputLabel}>Vehicle Model</Text>
               <TextInput
                 style={styles.textInput}
-                placeholder="e.g., BYD Atto 3"
+                placeholder={
+                  newEvCategory === "scooter"
+                    ? "e.g., Crown, Crown Pro, EEV S1"
+                    : "e.g., BYD Atto 3"
+                }
                 placeholderTextColor="#9aa7b0"
                 value={newEvName}
                 onChangeText={setNewEvName}
@@ -1319,25 +1647,27 @@ export default function DashboardScreen({
                 showsHorizontalScrollIndicator={false}
                 contentContainerStyle={styles.chipRow}
               >
-                {(Object.keys(VEHICLE_ASSETS) as ImageKey[]).map((key) => (
-                  <Pressable
-                    key={key}
-                    style={[
-                      styles.selectChip,
-                      newEvStyle === key && styles.selectChipActive,
-                    ]}
-                    onPress={() => setNewEvStyle(key)}
-                  >
-                    <Text
+                {(Object.keys(VEHICLE_ASSETS) as ImageKey[])
+                  .filter((key) => VEHICLE_ASSETS[key].type === newEvCategory)
+                  .map((key) => (
+                    <Pressable
+                      key={key}
                       style={[
-                        styles.selectChipText,
-                        newEvStyle === key && styles.selectChipTextActive,
+                        styles.selectChip,
+                        newEvStyle === key && styles.selectChipActive,
                       ]}
+                      onPress={() => setNewEvStyle(key)}
                     >
-                      {VEHICLE_ASSETS[key].label}
-                    </Text>
-                  </Pressable>
-                ))}
+                      <Text
+                        style={[
+                          styles.selectChipText,
+                          newEvStyle === key && styles.selectChipTextActive,
+                        ]}
+                      >
+                        {VEHICLE_ASSETS[key].label}
+                      </Text>
+                    </Pressable>
+                  ))}
               </ScrollView>
 
               <View style={styles.twoCol}>

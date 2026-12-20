@@ -9,7 +9,16 @@ export const API_BASE_URL =
 
 export type UserRole = "ev_owner" | "mechanic";
 
-export type ImageKey = "byd-atto-3" | "mg-zs-ev" | "deepal-s07" | "byd-seal";
+export type ImageKey =
+  | "byd-atto-3"
+  | "mg-zs-ev"
+  | "deepal-s07"
+  | "byd-seal"
+  | "crown"
+  | "crown-pro"
+  | "eev-s1"
+  | "eev-s2"
+  | "eev-genz";
 
 export type IssueCategory =
   | "battery"
@@ -65,6 +74,7 @@ export interface EVVehicle {
   location: string;
   healthLabel: string;
   imageKey: ImageKey;
+  vehicleType?: "car" | "scooter";
   plateNumber?: string | null;
   year?: number | null;
 }
@@ -100,27 +110,66 @@ export interface EmergencyRequest {
 
 export const VEHICLE_ASSETS: Record<
   ImageKey,
-  { label: string; source: ImageSourcePropType; color: string }
+  {
+    label: string;
+    source: ImageSourcePropType;
+    color: string;
+    type: "car" | "scooter";
+  }
 > = {
   "byd-atto-3": {
     label: "BYD Atto 3 (White SUV)",
     source: require("@/assets/vehicles/byd-atto-3.png"),
     color: "#ef4444",
+    type: "car",
   },
   "mg-zs-ev": {
     label: "MG ZS EV (Crossover)",
     source: require("@/assets/vehicles/mg-zs-ev.png"),
     color: "#2563eb",
+    type: "car",
   },
   "deepal-s07": {
     label: "Deepal S07 (Mint SUV)",
     source: require("@/assets/vehicles/deepal-s07.png"),
     color: "#00c389",
+    type: "car",
   },
   "byd-seal": {
     label: "BYD Seal (Dark Sedan)",
     source: require("@/assets/vehicles/byd-seal.png"),
     color: "#334155",
+    type: "car",
+  },
+  crown: {
+    label: "Crown (EV Scooter)",
+    source: require("@/assets/vehicles/crown.png"),
+    color: "#00c389",
+    type: "scooter",
+  },
+  "crown-pro": {
+    label: "Crown Pro (EV Scooter)",
+    source: require("@/assets/vehicles/crown-pro.png"),
+    color: "#334155",
+    type: "scooter",
+  },
+  "eev-s1": {
+    label: "EEV S1 (EV Scooter)",
+    source: require("@/assets/vehicles/eev-s1.png"),
+    color: "#0284c7",
+    type: "scooter",
+  },
+  "eev-s2": {
+    label: "EEV S2 (EV Scooter)",
+    source: require("@/assets/vehicles/eev-s2.png"),
+    color: "#dc2626",
+    type: "scooter",
+  },
+  "eev-genz": {
+    label: "EEV Gen-Z (EV Scooter)",
+    source: require("@/assets/vehicles/eev-genz.png"),
+    color: "#0f766e",
+    type: "scooter",
   },
 };
 
@@ -134,6 +183,7 @@ export const INITIAL_VEHICLES: EVVehicle[] = [
     location: "Model Town, Lahore",
     healthLabel: "EXCELLENT",
     imageKey: "byd-atto-3",
+    vehicleType: "car",
   },
   {
     id: "mg-zs-ev",
@@ -144,6 +194,7 @@ export const INITIAL_VEHICLES: EVVehicle[] = [
     location: "Gulberg III, Lahore",
     healthLabel: "VERY GOOD",
     imageKey: "mg-zs-ev",
+    vehicleType: "car",
   },
   {
     id: "changan-deepal-s07",
@@ -154,6 +205,7 @@ export const INITIAL_VEHICLES: EVVehicle[] = [
     location: "DHA Phase 6, Lahore",
     healthLabel: "EXCELLENT",
     imageKey: "deepal-s07",
+    vehicleType: "car",
   },
   {
     id: "byd-seal",
@@ -164,19 +216,136 @@ export const INITIAL_VEHICLES: EVVehicle[] = [
     location: "Johar Town, Lahore",
     healthLabel: "EXCELLENT",
     imageKey: "byd-seal",
+    vehicleType: "car",
+  },
+  {
+    id: "crown",
+    name: "Crown",
+    color: "#00c389",
+    soh: 95,
+    rangeKm: 95,
+    location: "Model Town, Lahore",
+    healthLabel: "EXCELLENT",
+    imageKey: "crown",
+    vehicleType: "scooter",
+  },
+  {
+    id: "crown-pro",
+    name: "Crown Pro",
+    color: "#334155",
+    soh: 97,
+    rangeKm: 130,
+    location: "Gulberg, Lahore",
+    healthLabel: "EXCELLENT",
+    imageKey: "crown-pro",
+    vehicleType: "scooter",
+  },
+  {
+    id: "eev-s1",
+    name: "EEV S1",
+    color: "#0284c7",
+    soh: 93,
+    rangeKm: 100,
+    location: "Johar Town, Lahore",
+    healthLabel: "EXCELLENT",
+    imageKey: "eev-s1",
+    vehicleType: "scooter",
+  },
+  {
+    id: "eev-s2",
+    name: "EEV S2",
+    color: "#dc2626",
+    soh: 96,
+    rangeKm: 140,
+    location: "DHA Phase 5, Lahore",
+    healthLabel: "EXCELLENT",
+    imageKey: "eev-s2",
+    vehicleType: "scooter",
+  },
+  {
+    id: "eev-genz",
+    name: "EEV Gen-Z",
+    color: "#0f766e",
+    soh: 98,
+    rangeKm: 115,
+    location: "Faisal Town, Lahore",
+    healthLabel: "EXCELLENT",
+    imageKey: "eev-genz",
+    vehicleType: "scooter",
   },
 ];
 
-export const ISSUE_CATEGORIES: { value: IssueCategory; label: string }[] = [
-  { value: "battery", label: "Battery / SOH" },
-  { value: "brakes", label: "Brakes & Suspension" },
-  { value: "tires", label: "Tires & Alignment" },
-  { value: "charging", label: "Charging Port / OBC" },
-  { value: "wiring", label: "Wiring / Sensors" },
-  { value: "cooling", label: "Thermal / Cooling" },
-  { value: "software", label: "Software / Diagnostics" },
-  { value: "general", label: "General Service" },
+export const ISSUE_CATEGORIES: {
+  value: IssueCategory;
+  label: string;
+  minBudget: number;
+  defaultBudget: number;
+}[] = [
+  { value: "general", label: "General Service", minBudget: 2500, defaultBudget: 5000 },
+  { value: "brakes", label: "Brakes & Suspension", minBudget: 1500, defaultBudget: 3000 },
+  { value: "battery", label: "Battery / SOH", minBudget: 1500, defaultBudget: 2500 },
+  { value: "tires", label: "Tires & Alignment", minBudget: 1000, defaultBudget: 2000 },
+  { value: "charging", label: "Charging Port / OBC", minBudget: 2500, defaultBudget: 4500 },
+  { value: "wiring", label: "Wiring / Sensors", minBudget: 2000, defaultBudget: 3500 },
+  { value: "cooling", label: "Thermal / Cooling", minBudget: 2000, defaultBudget: 4000 },
+  { value: "software", label: "Software / Diagnostics", minBudget: 1500, defaultBudget: 2500 },
 ];
+
+export const DEFAULT_SERVICE_REQUESTS: ServiceIssue[] = [
+  {
+    id: -1,
+    vehicle_id: null,
+    vehicle_name: "BYD Atto 3",
+    title: "Brake inspection",
+    category: "brakes",
+    description:
+      "Front and rear regenerative brake pad inspection, rotor check, and fluid level check.",
+    offer_pkr: 3000,
+    location: "Model Town, Lahore",
+    status: "open",
+    created_at: "",
+  },
+  {
+    id: -2,
+    vehicle_id: null,
+    vehicle_name: "Yadea G5",
+    title: "Battery health check",
+    category: "battery",
+    description:
+      "Full cell voltage balance scan, SOH diagnostic report, and charging port inspection.",
+    offer_pkr: 2500,
+    location: "Gulberg, Lahore",
+    status: "assigned",
+    created_at: "",
+  },
+  {
+    id: -3,
+    vehicle_id: null,
+    vehicle_name: "BYD Atto 3",
+    title: "General service",
+    category: "general",
+    description:
+      "Routine EV maintenance checkup including tires, cabin air filter, coolant, and diagnostics.",
+    offer_pkr: 5000,
+    location: "Johar Town, Lahore",
+    status: "resolved",
+    created_at: "",
+  },
+];
+
+export const formatIssueStatus = (status: ServiceIssue["status"]) => {
+  switch (status) {
+    case "open":
+    case "bidding":
+      return "Pending";
+    case "assigned":
+      return "In Progress";
+    case "resolved":
+      return "Completed";
+    case "cancelled":
+      return "Cancelled";
+  }
+};
 
 export const EMERGENCY_TYPES: { value: EmergencyType; label: string }[] = [
   { value: "breakdown", label: "Roadside Breakdown" },
@@ -197,6 +366,7 @@ export const mapApiVehicle = (v: ApiVehicle): EVVehicle => ({
   location: v.location,
   healthLabel: v.health_label,
   imageKey: VEHICLE_ASSETS[v.image_key] ? v.image_key : "byd-atto-3",
+  vehicleType: VEHICLE_ASSETS[v.image_key]?.type || "car",
   plateNumber: v.plate_number,
   year: v.year,
 });

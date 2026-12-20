@@ -18,39 +18,53 @@ export default function IndexScreen() {
   const syncProfileWithServer = useCallback(
     async (firebaseUser: User, pending?: PendingSignupProfile | null) => {
       setSyncError("");
-      try {
-        const idToken = await firebaseUser.getIdToken();
-        const body = pending
-          ? {
-              full_name: pending.full_name,
-              phone: pending.phone,
-              role: pending.role,
+      const body = pending
+        ? {
+            full_name: pending.full_name,
+            phone: pending.phone,
+            role: pending.role,
+          }
+        : firebaseUser.displayName
+          ? { full_name: firebaseUser.displayName }
+          : {};
+
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const idToken = await firebaseUser.getIdToken();
+          const response = await fetch(`${API_BASE_URL}/auth/sync`, {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${idToken}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(body),
+          });
+
+          if (response.status >= 500 && attempt === 0) {
+            await new Promise((r) => setTimeout(r, 600));
+            continue;
+          }
+
+          if (!response.ok) {
+            if (response.status === 403 || response.status === 409) {
+              const errorBody = await response.json().catch(() => null);
+              setSyncError(
+                errorBody?.detail || "Unable to load your profile right now."
+              );
             }
-          : firebaseUser.displayName
-            ? { full_name: firebaseUser.displayName }
-            : {};
+            return;
+          }
 
-        const response = await fetch(`${API_BASE_URL}/auth/sync`, {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${idToken}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(body),
-        });
-
-        if (!response.ok) {
-          const errorBody = await response.json().catch(() => null);
-          setSyncError(
-            errorBody?.detail || "Unable to load your profile right now."
-          );
+          const data: ServerProfile = await response.json();
+          setProfile(data);
+          setSyncError("");
           return;
+        } catch {
+          if (attempt === 0) {
+            await new Promise((r) => setTimeout(r, 600));
+            continue;
+          }
         }
-
-        const data: ServerProfile = await response.json();
-        setProfile(data);
-      } catch {
-        setSyncError(`Unable to reach backend at ${API_BASE_URL}.`);
       }
     },
     []
