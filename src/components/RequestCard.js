@@ -75,19 +75,19 @@ const styles = StyleSheet.create({
   vehicle: {
     fontSize: 17,
     fontWeight: 'bold',
-    color: '#111827',
+    color: '#1d1d1f',
   },
   owner: {
-    color: '#475569',
+    color: '#636366',
     marginBottom: 8,
   },
   problem: {
-    color: '#334155',
+    color: '#3a3a3c',
     fontSize: 14,
     marginBottom: 12,
   },
   id: {
-    color: '#94A3B8',
+    color: '#aaaaaa',
     fontSize: 12,
   },
   buttons: {
@@ -97,7 +97,7 @@ const styles = StyleSheet.create({
   },
   accept: {
     flex: 1,
-    backgroundColor: '#16A34A',
+    backgroundColor: '#007aff',
     padding: 12,
     borderRadius: 8,
     alignItems: 'center',

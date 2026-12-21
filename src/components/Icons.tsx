@@ -5,7 +5,7 @@ interface IconProps {
   color?: string;
 }
 
-export function BoltIcon({ size = 24, color = "#00c389" }: IconProps) {
+export function BoltIcon({ size = 24, color = "#007aff" }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path
@@ -19,7 +19,7 @@ export function BoltIcon({ size = 24, color = "#00c389" }: IconProps) {
   );
 }
 
-export function PhoneIcon({ size = 18, color = "#8b9aa3" }: IconProps) {
+export function PhoneIcon({ size = 18, color = "#8e8e93" }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Rect
@@ -44,7 +44,7 @@ export function PhoneIcon({ size = 18, color = "#8b9aa3" }: IconProps) {
   );
 }
 
-export function MailIcon({ size = 18, color = "#8b9aa3" }: IconProps) {
+export function MailIcon({ size = 18, color = "#8e8e93" }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Rect
@@ -67,7 +67,7 @@ export function MailIcon({ size = 18, color = "#8b9aa3" }: IconProps) {
   );
 }
 
-export function UserIcon({ size = 18, color = "#8b9aa3" }: IconProps) {
+export function UserIcon({ size = 18, color = "#8e8e93" }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Circle cx={12} cy={8} r={4} stroke={color} strokeWidth={1.8} />
@@ -81,7 +81,7 @@ export function UserIcon({ size = 18, color = "#8b9aa3" }: IconProps) {
   );
 }
 
-export function LockIcon({ size = 18, color = "#8b9aa3" }: IconProps) {
+export function LockIcon({ size = 18, color = "#8e8e93" }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Rect
@@ -106,7 +106,7 @@ export function LockIcon({ size = 18, color = "#8b9aa3" }: IconProps) {
 export function EyeIcon({
   off,
   size = 18,
-  color = "#8b9aa3",
+  color = "#8e8e93",
 }: IconProps & { off: boolean }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
@@ -149,7 +149,7 @@ export function EyeIcon({
   );
 }
 
-export function CarIcon({ size = 18, color = "#00c389" }: IconProps) {
+export function CarIcon({ size = 18, color = "#007aff" }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path
@@ -165,7 +165,7 @@ export function CarIcon({ size = 18, color = "#00c389" }: IconProps) {
   );
 }
 
-export function WrenchIcon({ size = 16, color = "#5b6b73" }: IconProps) {
+export function WrenchIcon({ size = 16, color = "#636366" }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path
@@ -179,7 +179,7 @@ export function WrenchIcon({ size = 16, color = "#5b6b73" }: IconProps) {
   );
 }
 
-export function PinIcon({ size = 18, color = "#00c389" }: IconProps) {
+export function PinIcon({ size = 18, color = "#007aff" }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path
@@ -194,7 +194,7 @@ export function PinIcon({ size = 18, color = "#00c389" }: IconProps) {
   );
 }
 
-export function ScanIcon({ size = 20, color = "#00c389" }: IconProps) {
+export function ScanIcon({ size = 20, color = "#007aff" }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path
@@ -208,7 +208,7 @@ export function ScanIcon({ size = 20, color = "#00c389" }: IconProps) {
   );
 }
 
-export function ChevronDownIcon({ size = 14, color = "#334155" }: IconProps) {
+export function ChevronDownIcon({ size = 14, color = "#3a3a3c" }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path

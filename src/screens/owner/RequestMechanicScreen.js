@@ -113,30 +113,30 @@ const CreateMechanicRequestScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#efeff4',
     padding: 20,
   },
   heading: {
     fontSize: 25,
     fontWeight: 'bold',
-    color: '#0F172A',
+    color: '#1d1d1f',
     marginTop: 15,
   },
   subtitle: {
-    color: '#64748B',
+    color: '#6e6e73',
     marginTop: 8,
     marginBottom: 25,
   },
   label: {
     fontSize: 15,
     fontWeight: 'bold',
-    color: '#334155',
+    color: '#3a3a3c',
     marginBottom: 8,
   },
   input: {
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: '#c7c7cc',
     borderRadius: 10,
     padding: 14,
     marginBottom: 20,
@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
     height: 130,
   },
   button: {
-    backgroundColor: '#16A34A',
+    backgroundColor: '#007aff',
     padding: 16,
     borderRadius: 10,
     alignItems: 'center',

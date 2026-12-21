@@ -105,7 +105,7 @@ const MechanicRequestsScreen = () => {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#16A34A" />
+        <ActivityIndicator size="large" color="#007aff" />
         <Text>Loading mechanic requests...</Text>
       </View>
     );
@@ -148,17 +148,17 @@ const MechanicRequestsScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#efeff4',
     padding: 16,
   },
   heading: {
     fontSize: 25,
     fontWeight: 'bold',
-    color: '#0F172A',
+    color: '#1d1d1f',
     marginBottom: 6,
   },
   subtitle: {
-    color: '#64748B',
+    color: '#6e6e73',
     marginBottom: 20,
   },
   center: {
@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
   empty: {
     textAlign: 'center',
     marginTop: 50,
-    color: '#64748B',
+    color: '#6e6e73',
   },
 });
 
