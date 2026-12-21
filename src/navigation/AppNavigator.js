@@ -144,19 +144,19 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     padding: 25,
-    backgroundColor: '#efeff4',
+    backgroundColor: '#F1F5F9',
   },
 
   title: {
     fontSize: 32,
     fontWeight: 'bold',
     textAlign: 'center',
-    color: '#007aff',
+    color: '#16A34A',
   },
 
   subtitle: {
     textAlign: 'center',
-    color: '#6e6e73',
+    color: '#64748B',
     marginBottom: 35,
     marginTop: 10,
   },
@@ -164,13 +164,13 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 17,
     fontWeight: 'bold',
-    color: '#004ea8',
+    color: '#166534',
     marginTop: 15,
     marginBottom: 12,
   },
 
   button: {
-    backgroundColor: '#007aff',
+    backgroundColor: '#16A34A',
     padding: 17,
     borderRadius: 10,
     marginBottom: 15,
@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
   },
 
   partnerButton: {
-    backgroundColor: '#0062cc',
+    backgroundColor: '#087F5B',
     padding: 17,
     borderRadius: 10,
     marginBottom: 15,

@@ -19,7 +19,7 @@ import Svg, {
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
-export function LivePulseDot({ color = "#007aff" }: { color?: string }) {
+export function LivePulseDot({ color = "#00c389" }: { color?: string }) {
   const scale = useSharedValue(0.8);
   const opacity = useSharedValue(0.85);
 
@@ -105,7 +105,7 @@ export function BatterySohRing({ soh }: { soh: number }) {
             cy={34}
             r={32}
             fill="none"
-            stroke="rgba(0, 122, 255, 0.28)"
+            stroke="rgba(0, 195, 137, 0.28)"
             strokeWidth={1.5}
             strokeDasharray="4 7"
           />
@@ -120,8 +120,8 @@ export function BatterySohRing({ soh }: { soh: number }) {
       >
         <Defs>
           <LinearGradient id="rnSohGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <Stop offset="0%" stopColor="#007aff" />
-            <Stop offset="100%" stopColor="#0062cc" />
+            <Stop offset="0%" stopColor="#00d696" />
+            <Stop offset="100%" stopColor="#059669" />
           </LinearGradient>
         </Defs>
         <Circle
@@ -129,7 +129,7 @@ export function BatterySohRing({ soh }: { soh: number }) {
           cy={34}
           r={radius}
           fill="none"
-          stroke="#e8f2ff"
+          stroke="#e2f5ee"
           strokeWidth={6}
         />
         <AnimatedCircle
@@ -198,8 +198,8 @@ export function ThermalSparkline() {
         <Svg width={136} height={30} viewBox="0 0 200 30" preserveAspectRatio="none">
           <Defs>
             <LinearGradient id="rnThermalFill" x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0%" stopColor="#007aff" stopOpacity={0.32} />
-              <Stop offset="100%" stopColor="#007aff" stopOpacity={0} />
+              <Stop offset="0%" stopColor="#00c389" stopOpacity={0.32} />
+              <Stop offset="100%" stopColor="#00c389" stopOpacity={0} />
             </LinearGradient>
           </Defs>
           <Path
@@ -209,7 +209,7 @@ export function ThermalSparkline() {
           <Path
             d="M0 20 Q 12 18 20 19 T 36 10 T 48 22 T 64 14 T 82 15 T 100 20 Q 112 18 120 19 T 136 10 T 148 22 T 164 14 T 182 15 T 200 20"
             fill="none"
-            stroke="#007aff"
+            stroke="#00c389"
             strokeWidth={2}
             strokeLinecap="round"
           />
@@ -317,7 +317,7 @@ const styles = StyleSheet.create({
   ringText: {
     fontSize: 15,
     fontWeight: "800",
-    color: "#004ea8",
+    color: "#065f46",
   },
   sparkBox: {
     width: 68,
@@ -325,8 +325,8 @@ const styles = StyleSheet.create({
     borderRadius: 7,
     overflow: "hidden",
     borderWidth: 1,
-    borderColor: "#e5e5ea",
-    backgroundColor: "#f5f5f7",
+    borderColor: "#e7f0ed",
+    backgroundColor: "#f8fcfa",
     position: "relative",
   },
   coilBox: {
@@ -349,7 +349,7 @@ const styles = StyleSheet.create({
   },
   thermalTracer: {
     top: 12,
-    backgroundColor: "#007aff",
+    backgroundColor: "#00c389",
   },
   coilTracer: {
     top: 12,

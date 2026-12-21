@@ -104,7 +104,7 @@ export default function IndexScreen() {
   if (initializing) {
     return (
       <View style={styles.loading}>
-        <ActivityIndicator size="large" color="#007aff" />
+        <ActivityIndicator size="large" color="#00c389" />
       </View>
     );
   }
@@ -145,6 +145,6 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#f5f5f7",
+    backgroundColor: "#f3faf7",
   },
 });

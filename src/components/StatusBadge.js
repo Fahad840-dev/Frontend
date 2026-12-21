@@ -8,7 +8,7 @@ const StatusBadge = ({ status }) => {
     accepted: '#2563EB',
     declined: '#DC2626',
     in_progress: '#7C3AED',
-    completed: '#007aff',
+    completed: '#16A34A',
   };
 
   const labels = {
@@ -19,7 +19,7 @@ const StatusBadge = ({ status }) => {
     completed: 'Completed',
   };
 
-  const color = colors[status] || '#6e6e73';
+  const color = colors[status] || '#64748B';
 
   return (
     <View style={[styles.badge, { backgroundColor: color + '20' }]}>

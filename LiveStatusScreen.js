@@ -123,7 +123,7 @@ const OwnerTrackingScreen = ({ route }) => {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#007aff" />
+        <ActivityIndicator size="large" color="#16A34A" />
         <Text>Loading tracking information...</Text>
       </View>
     );
@@ -163,16 +163,16 @@ const OwnerTrackingScreen = ({ route }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#efeff4',
+    backgroundColor: '#F1F5F9',
     padding: 16,
   },
   heading: {
     fontSize: 25,
     fontWeight: 'bold',
-    color: '#1d1d1f',
+    color: '#0F172A',
   },
   subtitle: {
-    color: '#6e6e73',
+    color: '#64748B',
     marginTop: 6,
     marginBottom: 20,
   },
@@ -186,15 +186,15 @@ const styles = StyleSheet.create({
   vehicle: {
     fontSize: 19,
     fontWeight: 'bold',
-    color: '#1d1d1f',
+    color: '#0F172A',
     marginBottom: 8,
   },
   problem: {
-    color: '#636366',
+    color: '#475569',
     marginBottom: 12,
   },
   mechanic: {
-    color: '#3a3a3c',
+    color: '#334155',
     marginBottom: 15,
   },
   statusRow: {
@@ -205,11 +205,11 @@ const styles = StyleSheet.create({
   },
   label: {
     fontWeight: 'bold',
-    color: '#3a3a3c',
+    color: '#334155',
   },
   timeline: {
     borderLeftWidth: 2,
-    borderColor: '#c7c7cc',
+    borderColor: '#CBD5E1',
     marginLeft: 8,
     paddingLeft: 18,
   },
@@ -223,17 +223,17 @@ const styles = StyleSheet.create({
     width: 13,
     height: 13,
     borderRadius: 7,
-    backgroundColor: '#c7c7cc',
+    backgroundColor: '#CBD5E1',
     marginLeft: -26,
   },
   activeDot: {
-    backgroundColor: '#007aff',
+    backgroundColor: '#16A34A',
   },
   stageText: {
-    color: '#aaaaaa',
+    color: '#94A3B8',
   },
   activeText: {
-    color: '#007aff',
+    color: '#16A34A',
     fontWeight: 'bold',
   },
   declined: {
@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
   empty: {
     textAlign: 'center',
     marginTop: 50,
-    color: '#6e6e73',
+    color: '#64748B',
   },
   center: {
     flex: 1,

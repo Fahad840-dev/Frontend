@@ -170,7 +170,7 @@ export default function PartnerDashboardScreen() {
 
         <ActivityIndicator
           size="large"
-          color="#0062cc"
+          color="#087F5B"
           style={{ marginTop: 30 }}
         />
 
@@ -199,25 +199,25 @@ const styles = StyleSheet.create({
 
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f7',
+    backgroundColor: '#F3F7F6',
     padding: 18,
   },
 
   heading: {
     fontSize: 25,
     fontWeight: 'bold',
-    color: '#1d1d1f',
+    color: '#12372A',
     marginTop: 10,
   },
 
   subtitle: {
-    color: '#6e6e73',
+    color: '#718078',
     marginTop: 6,
     marginBottom: 18,
   },
 
   refreshButton: {
-    backgroundColor: '#0062cc',
+    backgroundColor: '#087F5B',
     padding: 13,
     borderRadius: 9,
     alignItems: 'center',
@@ -241,7 +241,7 @@ const styles = StyleSheet.create({
   requestTitle: {
     fontSize: 17,
     fontWeight: 'bold',
-    color: '#1d1d1f',
+    color: '#173D2D',
   },
 
   status: {
@@ -257,8 +257,8 @@ const styles = StyleSheet.create({
   },
 
   accepted: {
-    color: '#0062cc',
-    backgroundColor: '#e8f2ff',
+    color: '#087F5B',
+    backgroundColor: '#DDF3E8',
   },
 
   rejected: {
@@ -268,12 +268,12 @@ const styles = StyleSheet.create({
 
   divider: {
     height: 1,
-    backgroundColor: '#e5e5ea',
+    backgroundColor: '#E9EFEB',
     marginVertical: 14,
   },
 
   info: {
-    color: '#636366',
+    color: '#627168',
     fontSize: 14,
     marginBottom: 9,
   },
@@ -286,7 +286,7 @@ const styles = StyleSheet.create({
 
   acceptButton: {
     flex: 1,
-    backgroundColor: '#0062cc',
+    backgroundColor: '#087F5B',
     padding: 13,
     borderRadius: 8,
     alignItems: 'center',
@@ -307,7 +307,7 @@ const styles = StyleSheet.create({
 
   emptyText: {
     textAlign: 'center',
-    color: '#8e8e93',
+    color: '#87938C',
     marginTop: 30,
   },
 
