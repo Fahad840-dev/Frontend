@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+﻿import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -12,7 +12,10 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useRouter } from "expo-router";
 import * as Clipboard from "expo-clipboard";
+import { sendEmailVerification } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 import * as Location from "expo-location";
 import type { LocationSubscription } from "expo-location";
 import {
@@ -49,10 +52,13 @@ import {
 } from "@/components/TelemetryWidgets";
 
 export interface MobileDashboardUser {
+  id?: number | null;
   displayName: string;
   email: string;
+  role?: string;
   roleLabel: string;
   phone?: string | null;
+  emailVerified?: boolean;
 }
 
 interface DashboardScreenProps {
@@ -73,17 +79,17 @@ type NavTab =
 type Lang = "en" | "ur";
 
 const NAV_ITEMS: { id: NavTab; en: string; ur: string }[] = [
-  { id: "dashboard", en: "Dashboard", ur: "ڈیش بورڈ" },
-  { id: "bidding", en: "Find Mechanic", ur: "مکینک تلاش کریں" },
-  { id: "map", en: "Charging Map", ur: "چارجنگ میپ" },
-  { id: "battery", en: "Battery SOH", ur: "بیٹری ہیلتھ" },
-  { id: "inspection", en: "AI Inspection", ur: "اے آئی معائنہ" },
-  { id: "reminders", en: "Reminders", ur: "یاد دہانیاں" },
+  { id: "dashboard", en: "Dashboard", ur: "ÚˆÛŒØ´ Ø¨ÙˆØ±Úˆ" },
+  { id: "bidding", en: "Find Mechanic", ur: "Ù…Ú©ÛŒÙ†Ú© ØªÙ„Ø§Ø´ Ú©Ø±ÛŒÚº" },
+  { id: "map", en: "Charging Map", ur: "Ú†Ø§Ø±Ø¬Ù†Ú¯ Ù…ÛŒÙ¾" },
+  { id: "battery", en: "Battery SOH", ur: "Ø¨ÛŒÙ¹Ø±ÛŒ ÛÛŒÙ„ØªÚ¾" },
+  { id: "inspection", en: "AI Inspection", ur: "Ø§Û’ Ø¢Ø¦ÛŒ Ù…Ø¹Ø§Ø¦Ù†Û" },
+  { id: "reminders", en: "Reminders", ur: "ÛŒØ§Ø¯ Ø¯ÛØ§Ù†ÛŒØ§Úº" },
 ];
 
 const COPY = {
   en: {
-    badge: "LIVE SERVICE BIDDING · LAHORE",
+    badge: "LIVE SERVICE BIDDING Â· LAHORE",
     readySuffix: "is Ready for the Road",
     heroSub:
       "Set your service fare, track nearby certified mechanics in real time, and monitor battery health from one place.",
@@ -101,22 +107,22 @@ const COPY = {
     addEv: "Add New EV",
   },
   ur: {
-    badge: "لائیو سروس بڈنگ · لاہور",
-    readySuffix: "سفر کے لیے تیار ہے",
+    badge: "Ù„Ø§Ø¦ÛŒÙˆ Ø³Ø±ÙˆØ³ Ø¨ÚˆÙ†Ú¯ Â· Ù„Ø§ÛÙˆØ±",
+    readySuffix: "Ø³ÙØ± Ú©Û’ Ù„ÛŒÛ’ ØªÛŒØ§Ø± ÛÛ’",
     heroSub:
-      "اپنا سروس بجٹ مقرر کریں، قریبی مستند مکینکس کو لائیو ٹریک کریں، اور بیٹری کی صحت ایک جگہ سے مانیٹر کریں۔",
-    postBid: "سروس بڈ پوسٹ کریں",
-    findChargers: "قریبی چارجرز تلاش کریں",
-    toolsKicker: "اسمارٹ موبلٹی ٹولز",
-    batteryTitle: "بیٹری SOH",
-    batterySub: "(صحت کی حالت)",
-    diagTitle: "اسمارٹ تشخیص",
-    thermalLabel: "تھرمل مینجمنٹ",
-    thermalStatus: "بہترین",
-    coilLabel: "کوائل بیلنس",
-    coilStatus: "متوازن",
-    telemetry: "ریئل ٹائم ٹیلی میٹری",
-    addEv: "نئی ای وی شامل کریں",
+      "Ø§Ù¾Ù†Ø§ Ø³Ø±ÙˆØ³ Ø¨Ø¬Ù¹ Ù…Ù‚Ø±Ø± Ú©Ø±ÛŒÚºØŒ Ù‚Ø±ÛŒØ¨ÛŒ Ù…Ø³ØªÙ†Ø¯ Ù…Ú©ÛŒÙ†Ú©Ø³ Ú©Ùˆ Ù„Ø§Ø¦ÛŒÙˆ Ù¹Ø±ÛŒÚ© Ú©Ø±ÛŒÚºØŒ Ø§ÙˆØ± Ø¨ÛŒÙ¹Ø±ÛŒ Ú©ÛŒ ØµØ­Øª Ø§ÛŒÚ© Ø¬Ú¯Û Ø³Û’ Ù…Ø§Ù†ÛŒÙ¹Ø± Ú©Ø±ÛŒÚºÛ”",
+    postBid: "Ø³Ø±ÙˆØ³ Ø¨Úˆ Ù¾ÙˆØ³Ù¹ Ú©Ø±ÛŒÚº",
+    findChargers: "Ù‚Ø±ÛŒØ¨ÛŒ Ú†Ø§Ø±Ø¬Ø±Ø² ØªÙ„Ø§Ø´ Ú©Ø±ÛŒÚº",
+    toolsKicker: "Ø§Ø³Ù…Ø§Ø±Ù¹ Ù…ÙˆØ¨Ù„Ù¹ÛŒ Ù¹ÙˆÙ„Ø²",
+    batteryTitle: "Ø¨ÛŒÙ¹Ø±ÛŒ SOH",
+    batterySub: "(ØµØ­Øª Ú©ÛŒ Ø­Ø§Ù„Øª)",
+    diagTitle: "Ø§Ø³Ù…Ø§Ø±Ù¹ ØªØ´Ø®ÛŒØµ",
+    thermalLabel: "ØªÚ¾Ø±Ù…Ù„ Ù…ÛŒÙ†Ø¬Ù…Ù†Ù¹",
+    thermalStatus: "Ø¨ÛØªØ±ÛŒÙ†",
+    coilLabel: "Ú©ÙˆØ§Ø¦Ù„ Ø¨ÛŒÙ„Ù†Ø³",
+    coilStatus: "Ù…ØªÙˆØ§Ø²Ù†",
+    telemetry: "Ø±ÛŒØ¦Ù„ Ù¹Ø§Ø¦Ù… Ù¹ÛŒÙ„ÛŒ Ù…ÛŒÙ¹Ø±ÛŒ",
+    addEv: "Ù†Ø¦ÛŒ Ø§ÛŒ ÙˆÛŒ Ø´Ø§Ù…Ù„ Ú©Ø±ÛŒÚº",
   },
 };
 
@@ -126,7 +132,10 @@ export default function DashboardScreen({
   syncError,
   onSignOut,
 }: DashboardScreenProps) {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState<NavTab>("dashboard");
+  const [verifyBusy, setVerifyBusy] = useState(false);
+  const [verifyNotice, setVerifyNotice] = useState("");
   const [lang, setLang] = useState<Lang>("en");
 
   const [savedVehicles, setSavedVehicles] = useState<EVVehicle[]>([]);
@@ -138,6 +147,9 @@ export default function DashboardScreen({
   const [issues, setIssues] = useState<ServiceIssue[]>([]);
   const [sosRequests, setSosRequests] = useState<EmergencyRequest[]>([]);
   const [garageLoaded, setGarageLoaded] = useState(false);
+  const [garageLoading, setGarageLoading] = useState(true);
+  const [garageError, setGarageError] = useState("");
+  const [garageRefreshKey, setGarageRefreshKey] = useState(0);
 
   // Modals
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -268,6 +280,8 @@ export default function DashboardScreen({
   useEffect(() => {
     let active = true;
     const load = async () => {
+      setGarageLoading(true);
+      setGarageError("");
       try {
         const [vRes, iRes, eRes] = await Promise.all([
           authFetch("/vehicles"),
@@ -276,6 +290,11 @@ export default function DashboardScreen({
         ]);
         if (!active) return;
         if (!vRes.ok || !iRes.ok) {
+          const failed = !vRes.ok ? vRes : iRes;
+          const body = await failed.json().catch(() => null);
+          setGarageError(
+            body?.detail || "Could not load your saved garage data from the server."
+          );
           return;
         }
         const vData: ApiVehicle[] = await vRes.json();
@@ -291,16 +310,23 @@ export default function DashboardScreen({
           setIssueLocation(mapped[0].location);
         }
       } catch {
-        // Silently fall back to preview data until server is reachable.
+        if (active) {
+          setGarageError(
+            "Cannot reach the server. Showing demo preview data until the connection is restored."
+          );
+        }
       } finally {
-        if (active) setGarageLoaded(true);
+        if (active) {
+          setGarageLoaded(true);
+          setGarageLoading(false);
+        }
       }
     };
     void load();
     return () => {
       active = false;
     };
-  }, [authFetch]);
+  }, [authFetch, garageRefreshKey]);
 
   const firstName = user.displayName.split(/\s+/)[0] || "User";
   const initials = user.displayName
@@ -359,7 +385,11 @@ export default function DashboardScreen({
       const response = await authFetch(`/vehicles/${ev.serverId}`, {
         method: "DELETE",
       });
-      if (!response.ok) return;
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        setGarageError(body?.detail || "Could not delete vehicle.");
+        return;
+      }
       setSavedVehicles((prev) => {
         const next = prev.filter((item) => item.serverId !== ev.serverId);
         if (selectedId === ev.id) {
@@ -369,7 +399,7 @@ export default function DashboardScreen({
       });
       if (issueVehicleId === String(ev.serverId)) setIssueVehicleId("");
     } catch {
-      // Ignore transient delete errors.
+      setGarageError("Could not delete vehicle. Please try again.");
     }
   };
 
@@ -452,7 +482,11 @@ export default function DashboardScreen({
         method: "PATCH",
         body: JSON.stringify({ status }),
       });
-      if (!response.ok) return;
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        setIssueNotice({ type: "error", text: body?.detail || "Could not update status." });
+        return;
+      }
       const updated: ServiceIssue = await response.json();
       setIssues((prev) => prev.map((i) => (i.id === issueId ? updated : i)));
     } catch {
@@ -465,7 +499,11 @@ export default function DashboardScreen({
       const response = await authFetch(`/issues/${issueId}`, {
         method: "DELETE",
       });
-      if (!response.ok) return;
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        setIssueNotice({ type: "error", text: body?.detail || "Could not delete request." });
+        return;
+      }
       setIssues((prev) => prev.filter((i) => i.id !== issueId));
     } catch {
       setIssueNotice({ type: "error", text: "Could not delete request." });
@@ -560,7 +598,7 @@ export default function DashboardScreen({
         setGpsCoords({ lat, lng, accuracy });
         setGpsStatus(
           activeSosIdRef.current
-            ? "Live GPS sharing active — synced with server."
+            ? "Live GPS sharing active â€” synced with server."
             : "Live GPS tracking active."
         );
         if (activeSosIdRef.current !== null) {
@@ -627,7 +665,11 @@ export default function DashboardScreen({
         method: "PATCH",
         body: JSON.stringify({ status }),
       });
-      if (!response.ok) return;
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        setSosNotice({ type: "error", text: body?.detail || "Could not update SOS status." });
+        return;
+      }
       const updated: EmergencyRequest = await response.json();
       setSosRequests((prev) =>
         prev.map((r) => (r.id === requestId ? updated : r))
@@ -648,7 +690,11 @@ export default function DashboardScreen({
       const response = await authFetch(`/emergency/${requestId}`, {
         method: "DELETE",
       });
-      if (!response.ok) return;
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        setSosNotice({ type: "error", text: body?.detail || "Could not delete SOS request." });
+        return;
+      }
       setSosRequests((prev) => prev.filter((r) => r.id !== requestId));
     } catch {
       setSosNotice({ type: "error", text: "Could not delete SOS request." });
@@ -666,7 +712,7 @@ export default function DashboardScreen({
       return (
         <View style={styles.subCard}>
           <Pressable onPress={() => setActiveTab("dashboard")}>
-            <Text style={styles.smallBtnText}>← Back to Dashboard</Text>
+            <Text style={styles.smallBtnText}>â† Back to Dashboard</Text>
           </Pressable>
           <Text style={styles.subTitle}>Service Requests</Text>
 
@@ -745,7 +791,7 @@ export default function DashboardScreen({
                   >
                     {selectedEv.name}
                     {selectedEv.plateNumber
-                      ? ` · ${selectedEv.plateNumber}`
+                      ? ` Â· ${selectedEv.plateNumber}`
                       : ""}
                   </Text>
                 </View>
@@ -795,7 +841,7 @@ export default function DashboardScreen({
               <View style={styles.twoCol}>
                 <View style={styles.flex}>
                   <Text style={styles.inputLabel}>
-                    Budget (PKR) · Min.{" "}
+                    Budget (PKR) Â· Min.{" "}
                     {(
                       ISSUE_CATEGORIES.find((c) => c.value === issueCategory)
                         ?.minBudget ?? 1000
@@ -869,6 +915,11 @@ export default function DashboardScreen({
             </View>
           ) : (
             <View style={{ gap: 10, paddingTop: 4 }}>
+              {issues.length === 0 && garageLoaded ? (
+                <Text style={styles.previewHint}>
+                  Showing sample requests. Your real requests will appear here after you post one.
+                </Text>
+              ) : null}
               {displayedRequests.map((issue) => (
                 <View key={issue.id} style={styles.listCard}>
                   <View style={styles.listTop}>
@@ -880,7 +931,7 @@ export default function DashboardScreen({
                     </View>
                   </View>
                   <Text style={styles.listMeta}>
-                    {issue.vehicle_name || selectedEv.name} · {issue.location}
+                    {issue.vehicle_name || selectedEv.name} Â· {issue.location}
                   </Text>
                   <Text style={styles.listDesc}>
                     Budget PKR {(issue.offer_pkr ?? 0).toLocaleString()}
@@ -922,7 +973,7 @@ export default function DashboardScreen({
                       </View>
                     </View>
                     <Text style={styles.listMeta}>
-                      {selectedRequest.vehicle_name || selectedEv.name} ·{" "}
+                      {selectedRequest.vehicle_name || selectedEv.name} Â·{" "}
                       {selectedRequest.location}
                     </Text>
                     <Text style={styles.listDesc}>
@@ -1013,15 +1064,15 @@ export default function DashboardScreen({
           </Text>
           <View style={styles.listCard}>
             <Text style={styles.listTitle}>Model Town EV Hub (DC 60 kW)</Text>
-            <Text style={styles.listDesc}>1.2 km · 2 of 3 CCS2 stalls free.</Text>
+            <Text style={styles.listDesc}>1.2 km Â· 2 of 3 CCS2 stalls free.</Text>
           </View>
           <View style={styles.listCard}>
             <Text style={styles.listTitle}>Gulberg Fast Charge (DC 120 kW)</Text>
-            <Text style={styles.listDesc}>4.1 km · Open 24/7.</Text>
+            <Text style={styles.listDesc}>4.1 km Â· Open 24/7.</Text>
           </View>
           <View style={styles.listCard}>
             <Text style={styles.listTitle}>Packages Mall Station (AC 22 kW)</Text>
-            <Text style={styles.listDesc}>5.6 km · Parking level B1.</Text>
+            <Text style={styles.listDesc}>5.6 km Â· Parking level B1.</Text>
           </View>
         </View>
       );
@@ -1032,10 +1083,10 @@ export default function DashboardScreen({
         <View style={styles.subCard}>
           <Text style={styles.kickerBadge}>DIAGNOSTICS</Text>
           <Text style={styles.subTitle}>
-            {selectedEv.name} · Battery SOH ({selectedEv.soh}%)
+            {selectedEv.name} Â· Battery SOH ({selectedEv.soh}%)
           </Text>
           <Text style={styles.subDesc}>
-            {selectedEv.healthLabel} · {selectedEv.rangeKm} km estimated range
+            {selectedEv.healthLabel} Â· {selectedEv.rangeKm} km estimated range
           </Text>
           <View style={styles.listCard}>
             <View style={styles.diagRow}>
@@ -1081,7 +1132,7 @@ export default function DashboardScreen({
         </Text>
         <View style={styles.listCard}>
           <Text style={styles.listTitle}>Tire Rotation</Text>
-          <Text style={styles.listDesc}>Every 10,000 km · Due in 1,800 km.</Text>
+          <Text style={styles.listDesc}>Every 10,000 km Â· Due in 1,800 km.</Text>
         </View>
         <View style={styles.listCard}>
           <Text style={styles.listTitle}>Battery Coolant Check</Text>
@@ -1128,7 +1179,7 @@ export default function DashboardScreen({
                   lang === "ur" && styles.langTextActive,
                 ]}
               >
-                اردو
+                Ø§Ø±Ø¯Ùˆ
               </Text>
             </Pressable>
           </View>
@@ -1193,6 +1244,101 @@ export default function DashboardScreen({
           </View>
         ) : null}
 
+        {user.emailVerified === false ? (
+          <View style={styles.warnBox}>
+            <Text style={styles.warnText}>
+              {verifyNotice ||
+                "Please verify your email address. Check your inbox for the verification link."}
+            </Text>
+            <Pressable
+              style={styles.smallBtn}
+              disabled={verifyBusy}
+              onPress={async () => {
+                if (!auth.currentUser) return;
+                setVerifyBusy(true);
+                try {
+                  await sendEmailVerification(auth.currentUser);
+                  setVerifyNotice("Verification email sent. Please check your inbox.");
+                } catch {
+                  setVerifyNotice("Could not send verification email. Please try again later.");
+                } finally {
+                  setVerifyBusy(false);
+                }
+              }}
+            >
+              <Text style={styles.smallBtnText}>
+                {verifyBusy ? "Sending..." : "Resend verification email"}
+              </Text>
+            </Pressable>
+          </View>
+        ) : null}
+
+        {garageLoading ? (
+          <View style={styles.loadBox}>
+            <ActivityIndicator size="small" color="#00c389" />
+            <Text style={styles.loadText}>Loading your saved garage...</Text>
+          </View>
+        ) : null}
+
+        {garageError ? (
+          <View style={styles.garageErrorBox}>
+            <Text style={styles.garageErrorText}>{garageError}</Text>
+            <Pressable
+              style={styles.smallBtn}
+              onPress={() => setGarageRefreshKey((key) => key + 1)}
+            >
+              <Text style={styles.smallBtnText}>Retry</Text>
+            </Pressable>
+          </View>
+        ) : null}
+
+        <View style={styles.quickLinks}>
+          {(user.role === "mechanic" || user.role === "service_center") ? (
+            <Pressable
+              style={styles.quickLinkBtn}
+              onPress={() => router.push("/mechanic-requests")}
+            >
+              <Text style={styles.quickLinkText}>Mechanic Requests</Text>
+            </Pressable>
+          ) : user.role === "partner" ? (
+            <>
+              <Pressable
+                style={styles.quickLinkBtn}
+                onPress={() => router.push("/partner-dashboard")}
+              >
+                <Text style={styles.quickLinkText}>Partner Dashboard</Text>
+              </Pressable>
+              <Pressable
+                style={styles.quickLinkBtn}
+                onPress={() => router.push("/partner-garage")}
+              >
+                <Text style={styles.quickLinkText}>Register Garage</Text>
+              </Pressable>
+            </>
+          ) : (
+            <>
+              <Pressable
+                style={styles.quickLinkBtn}
+                onPress={() => router.push("/request-mechanic")}
+              >
+                <Text style={styles.quickLinkText}>Request Mechanic</Text>
+              </Pressable>
+              <Pressable
+                style={styles.quickLinkBtn}
+                onPress={() => router.push("/tracking")}
+              >
+                <Text style={styles.quickLinkText}>Track Requests</Text>
+              </Pressable>
+              <Pressable
+                style={styles.quickLinkBtn}
+                onPress={() => router.push("/partner-matching")}
+              >
+                <Text style={styles.quickLinkText}>Find Partners</Text>
+              </Pressable>
+            </>
+          )}
+        </View>
+
         {activeTab === "dashboard" ? (
           <>
             {/* Hero Section */}
@@ -1203,7 +1349,7 @@ export default function DashboardScreen({
 
             <Text style={styles.heroTitle}>
               {lang === "ur"
-                ? `آپ کی ${selectedEv.name} ${t.readySuffix}`
+                ? `Ø¢Ù¾ Ú©ÛŒ ${selectedEv.name} ${t.readySuffix}`
                 : `Your ${selectedEv.name} is Ready for the Road`}
             </Text>
 
@@ -1237,9 +1383,9 @@ export default function DashboardScreen({
                     </Text>
                     <Text style={styles.offerSub}>
                       {latestOpenIssue.offer_pkr !== null
-                        ? `PKR ${latestOpenIssue.offer_pkr.toLocaleString()} · `
+                        ? `PKR ${latestOpenIssue.offer_pkr.toLocaleString()} Â· `
                         : ""}
-                      {latestOpenIssue.location} ·{" "}
+                      {latestOpenIssue.location} Â·{" "}
                       {latestOpenIssue.status.toUpperCase()}
                     </Text>
                   </>
@@ -1259,7 +1405,7 @@ export default function DashboardScreen({
                 onPress={() => setActiveTab("bidding")}
               >
                 <Text style={styles.offerBtnText}>
-                  {latestOpenIssue ? "View →" : "Post →"}
+                  {latestOpenIssue ? "View â†’" : "Post â†’"}
                 </Text>
               </Pressable>
             </View>
@@ -1341,7 +1487,7 @@ export default function DashboardScreen({
                 <Text style={styles.sohSub}>{t.batterySub}</Text>
                 <View style={styles.rangePill}>
                   <Text style={styles.rangeText}>
-                    {selectedEv.healthLabel} · {selectedEv.rangeKm} km range
+                    {selectedEv.healthLabel} Â· {selectedEv.rangeKm} km range
                   </Text>
                 </View>
               </View>
@@ -1393,7 +1539,7 @@ export default function DashboardScreen({
                 counter-offers from nearby EV mechanics.
               </Text>
               <Pressable onPress={() => setActiveTab("bidding")}>
-                <Text style={styles.toolLink}>Open Bidding →</Text>
+                <Text style={styles.toolLink}>Open Bidding â†’</Text>
               </Pressable>
             </View>
 
@@ -1407,7 +1553,7 @@ export default function DashboardScreen({
                 instant AI diagnostics.
               </Text>
               <Pressable onPress={() => setActiveTab("inspection")}>
-                <Text style={styles.toolLink}>Scan Photo →</Text>
+                <Text style={styles.toolLink}>Scan Photo â†’</Text>
               </Pressable>
             </View>
 
@@ -1421,7 +1567,7 @@ export default function DashboardScreen({
                 chargers across Pakistan.
               </Text>
               <Pressable onPress={() => setActiveTab("map")}>
-                <Text style={styles.toolLink}>Open Map →</Text>
+                <Text style={styles.toolLink}>Open Map â†’</Text>
               </Pressable>
             </View>
           </>
@@ -1508,7 +1654,7 @@ export default function DashboardScreen({
                     />
                     <Text style={styles.pickerText}>{ev.name}</Text>
                     {ev.id === selectedEv.id && (
-                      <Text style={styles.checkEmerald}>✓</Text>
+                      <Text style={styles.checkEmerald}>âœ“</Text>
                     )}
                   </Pressable>
                   {ev.serverId && (
@@ -1516,7 +1662,7 @@ export default function DashboardScreen({
                       style={styles.delBtn}
                       onPress={() => void handleDeleteVehicle(ev)}
                     >
-                      <Text style={styles.delBtnText}>×</Text>
+                      <Text style={styles.delBtnText}>Ã—</Text>
                     </Pressable>
                   )}
                 </View>
@@ -1788,7 +1934,7 @@ export default function DashboardScreen({
                   <Text style={styles.okText}>
                     GPS: {gpsCoords.lat}, {gpsCoords.lng}
                     {gpsCoords.accuracy !== null
-                      ? ` (±${gpsCoords.accuracy} m)`
+                      ? ` (Â±${gpsCoords.accuracy} m)`
                       : ""}
                   </Text>
                   <View style={styles.actionRow}>
@@ -1960,7 +2106,7 @@ export default function DashboardScreen({
                       <Text style={styles.listMeta}>
                         {req.latitude}, {req.longitude}
                         {req.accuracy_meters !== null
-                          ? ` (±${req.accuracy_meters} m)`
+                          ? ` (Â±${req.accuracy_meters} m)`
                           : ""}
                       </Text>
                       <View style={styles.actionRow}>
@@ -2082,6 +2228,38 @@ const styles = StyleSheet.create({
   tabText: { fontSize: 12.5, fontWeight: "600", color: "#5b6b73" },
   tabTextActive: { color: "#065f46", fontWeight: "700" },
   content: { padding: 16, paddingBottom: 38, gap: 14 },
+  previewHint: { fontSize: 12, color: "#64748b", fontStyle: "italic" },
+  quickLinks: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  loadBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: "#effaf6",
+    borderWidth: 1,
+    borderColor: "#c9efe2",
+    borderRadius: 9,
+    padding: 10,
+  },
+  loadText: { fontSize: 12.5, color: "#065f46", fontWeight: "600" },
+  garageErrorBox: {
+    backgroundColor: "#fef2f2",
+    borderWidth: 1,
+    borderColor: "#fecaca",
+    borderRadius: 9,
+    padding: 10,
+    gap: 8,
+    alignItems: "flex-start",
+  },
+  garageErrorText: { fontSize: 12.5, color: "#b91c1c" },
+  quickLinkBtn: {
+    backgroundColor: "#ffffff",
+    borderWidth: 1,
+    borderColor: "#d5e2de",
+    borderRadius: 999,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+  },
+  quickLinkText: { fontSize: 12.5, fontWeight: "700", color: "#065f46" },
   heroBadge: {
     flexDirection: "row",
     alignItems: "center",
@@ -2465,3 +2643,8 @@ const styles = StyleSheet.create({
   helplineText: { fontSize: 11, fontWeight: "700", color: "#9f1239" },
   disabled: { opacity: 0.65 },
 });
+
+
+
+
+

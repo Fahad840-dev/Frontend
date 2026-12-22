@@ -1,13 +1,58 @@
+import Constants from "expo-constants";
 import { Platform } from "react-native";
 import type { ImageSourcePropType } from "react-native";
+import { auth } from "@/lib/firebase";
 
-export const API_BASE_URL =
-  process.env.EXPO_PUBLIC_API_URL ||
-  (Platform.OS === "android"
-    ? "http://10.0.2.2:8000"
-    : "http://localhost:8000");
+const DEFAULT_API_PORT = 8000;
 
-export type UserRole = "ev_owner" | "mechanic";
+const getExpoDevHost = (): string | null => {
+  const constants = Constants as unknown as {
+    expoConfig?: { hostUri?: string };
+    expoGoConfig?: { debuggerHost?: string };
+    manifest2?: { extra?: { expoGo?: { debuggerHost?: string } } };
+  };
+
+  const hostUri =
+    constants.expoConfig?.hostUri ||
+    constants.expoGoConfig?.debuggerHost ||
+    constants.manifest2?.extra?.expoGo?.debuggerHost;
+
+  if (!hostUri) {
+    return null;
+  }
+
+  const host = hostUri.split("/")[0].split(":")[0];
+  return host || null;
+};
+
+export const resolveApiBaseUrl = (): string => {
+  const configured = process.env.EXPO_PUBLIC_API_URL?.trim();
+  if (configured) {
+    return configured.replace(/\/+$/, "");
+  }
+
+  if (Platform.OS === "web" && typeof window !== "undefined") {
+    const { hostname, protocol } = window.location;
+    if (hostname && hostname !== "localhost" && hostname !== "127.0.0.1") {
+      return `${protocol}//${hostname}:${DEFAULT_API_PORT}`;
+    }
+  }
+
+  const expoHost = getExpoDevHost();
+  if (expoHost && expoHost !== "localhost" && expoHost !== "127.0.0.1") {
+    return `http://${expoHost}:${DEFAULT_API_PORT}`;
+  }
+
+  if (Platform.OS === "android") {
+    return `http://10.0.2.2:${DEFAULT_API_PORT}`;
+  }
+
+  return `http://localhost:${DEFAULT_API_PORT}`;
+};
+
+export const API_BASE_URL = resolveApiBaseUrl();
+
+export type UserRole = "ev_owner" | "mechanic" | "service_center" | "partner";
 
 export type ImageKey =
   | "byd-atto-3"
@@ -39,6 +84,7 @@ export type EmergencyType =
   | "other";
 
 export interface ServerProfile {
+  id: number;
   full_name: string;
   email: string;
   phone: string | null;
@@ -380,3 +426,92 @@ export const formatRole = (role: string) =>
     : role === "partner"
     ? "Service Partner"
     : "EV Owner";
+
+export class ApiError extends Error {
+  status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
+const getAuthToken = async (): Promise<string | null> => {
+  try {
+    const currentUser = auth.currentUser;
+    if (currentUser) {
+      return await currentUser.getIdToken();
+    }
+  } catch {
+    // Let the backend respond with 401 when a token cannot be obtained.
+  }
+  return null;
+};
+
+const readErrorDetail = (data: unknown, fallback: string): string => {
+  if (typeof data === "string" && data.trim()) {
+    return data;
+  }
+  if (data && typeof data === "object" && "detail" in data) {
+    const detail = (data as { detail?: unknown }).detail;
+    if (typeof detail === "string" && detail.trim()) {
+      return detail;
+    }
+    if (Array.isArray(detail)) {
+      const messages = detail
+        .map((item) =>
+          item && typeof item === "object" && "msg" in item
+            ? String((item as { msg?: unknown }).msg ?? "")
+            : ""
+        )
+        .filter(Boolean);
+      if (messages.length > 0) {
+        return messages.join("; ");
+      }
+    }
+  }
+  return fallback;
+};
+
+export async function apiRequest<T>(
+  path: string,
+  options: RequestInit = {}
+): Promise<T> {
+  const token = await getAuthToken();
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...(options.headers as Record<string, string> | undefined),
+  };
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      ...options,
+      headers,
+    });
+  } catch {
+    throw new ApiError(
+      `Cannot reach the server at ${API_BASE_URL}. Check your connection and API URL.`,
+      0
+    );
+  }
+
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    throw new ApiError(
+      readErrorDetail(data, `Request failed (${response.status})`),
+      response.status
+    );
+  }
+
+  return data as T;
+}

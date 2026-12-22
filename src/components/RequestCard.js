@@ -1,11 +1,5 @@
-
-import React from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-} from 'react-native';
+﻿import React from 'react';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 
 import StatusBadge from './StatusBadge';
 
@@ -13,15 +7,15 @@ const RequestCard = ({
   request,
   onAccept,
   onDecline,
+  onStart,
+  onComplete,
   showActions = true,
+  busy = false,
 }) => {
   return (
     <View style={styles.card}>
       <View style={styles.header}>
-        <Text style={styles.vehicle}>
-          {request.vehicle_name}
-        </Text>
-
+        <Text style={styles.vehicle}>{request.vehicle_name}</Text>
         <StatusBadge status={request.status} />
       </View>
 
@@ -29,28 +23,50 @@ const RequestCard = ({
         Owner: {request.owner_name || 'EV Owner'}
       </Text>
 
-      <Text style={styles.problem}>
-        {request.problem_description}
-      </Text>
+      <Text style={styles.problem}>{request.problem_description}</Text>
 
-      <Text style={styles.id}>
-        Request ID: #{request.id}
-      </Text>
+      <Text style={styles.id}>Request ID: #{request.id}</Text>
 
       {showActions && request.status === 'pending' && (
         <View style={styles.buttons}>
           <TouchableOpacity
-            style={styles.accept}
+            style={[styles.accept, busy && styles.disabled]}
+            disabled={busy}
             onPress={() => onAccept(request.id)}
           >
             <Text style={styles.buttonText}>Accept</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={styles.decline}
+            style={[styles.decline, busy && styles.disabled]}
+            disabled={busy}
             onPress={() => onDecline(request.id)}
           >
             <Text style={styles.buttonText}>Decline</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+
+      {showActions && request.status === 'accepted' && onStart && (
+        <View style={styles.buttons}>
+          <TouchableOpacity
+            style={[styles.accept, busy && styles.disabled]}
+            disabled={busy}
+            onPress={() => onStart(request.id)}
+          >
+            <Text style={styles.buttonText}>Start Service</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+
+      {showActions && request.status === 'in_progress' && onComplete && (
+        <View style={styles.buttons}>
+          <TouchableOpacity
+            style={[styles.accept, busy && styles.disabled]}
+            disabled={busy}
+            onPress={() => onComplete(request.id)}
+          >
+            <Text style={styles.buttonText}>Mark Completed</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -108,6 +124,9 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: 8,
     alignItems: 'center',
+  },
+  disabled: {
+    opacity: 0.6,
   },
   buttonText: {
     color: '#FFFFFF',

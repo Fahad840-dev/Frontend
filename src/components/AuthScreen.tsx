@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -15,6 +15,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { FirebaseError } from "firebase/app";
 import {
   createUserWithEmailAndPassword,
+  sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   updateProfile,
@@ -25,7 +26,6 @@ import {
   BoltIcon,
   CarIcon,
   EyeIcon,
-  GoogleIcon,
   LockIcon,
   MailIcon,
   PakistanFlag,
@@ -196,13 +196,6 @@ export default function AuthScreen({ onPendingSignup }: AuthScreenProps) {
     }
   };
 
-  const handleGoogleInfo = () => {
-    setLoginNotice({
-      type: "warning",
-      text: "For native mobile Google Sign-In, configure your Expo OAuth client ID in Firebase Console. Email/Password login is live now.",
-    });
-  };
-
   const handleRegister = async () => {
     setRegisterNotice(null);
     const trimmedName = fullName.trim();
@@ -251,6 +244,11 @@ export default function AuthScreen({ onPendingSignup }: AuthScreenProps) {
         registerPassword
       );
       await updateProfile(credential.user, { displayName: trimmedName });
+      try {
+        await sendEmailVerification(credential.user);
+      } catch {
+        // The dashboard shows a resend option if the first email cannot be sent.
+      }
       setRegisterPassword("");
     } catch (error) {
       onPendingSignup(null);
@@ -297,7 +295,7 @@ export default function AuthScreen({ onPendingSignup }: AuthScreenProps) {
             style={[styles.alertBtn, { borderColor: color }]}
           >
             <Text style={[styles.alertBtnText, { color }]}>
-              Register first →
+              Register first â†’
             </Text>
           </Pressable>
         )}
@@ -322,7 +320,7 @@ export default function AuthScreen({ onPendingSignup }: AuthScreenProps) {
               <Text style={styles.brandName}>EVCare</Text>
             </View>
             <Text style={styles.brandTag}>
-              EV CARE &amp; SMART MOBILITY PLATFORM · PAKISTAN
+              EV CARE &amp; SMART MOBILITY PLATFORM Â· PAKISTAN
             </Text>
           </View>
 
@@ -392,7 +390,7 @@ export default function AuthScreen({ onPendingSignup }: AuthScreenProps) {
                       rememberMe && styles.checkboxChecked,
                     ]}
                   >
-                    {rememberMe && <Text style={styles.checkmark}>✓</Text>}
+                    {rememberMe && <Text style={styles.checkmark}>âœ“</Text>}
                   </View>
                   <Text style={styles.checkText}>Remember me</Text>
                 </Pressable>
@@ -427,21 +425,6 @@ export default function AuthScreen({ onPendingSignup }: AuthScreenProps) {
                 <Text style={styles.btnRegisterOutlineText}>
                   New User? Register First
                 </Text>
-              </Pressable>
-
-              <View style={styles.dividerRow}>
-                <View style={styles.dividerLine} />
-                <Text style={styles.dividerText}>or continue with</Text>
-                <View style={styles.dividerLine} />
-              </View>
-
-              <Pressable
-                style={styles.btnGoogle}
-                onPress={handleGoogleInfo}
-                disabled={loginBusy}
-              >
-                <GoogleIcon />
-                <Text style={styles.btnGoogleText}>Continue with Google</Text>
               </Pressable>
 
               <View style={styles.footer}>
@@ -504,6 +487,28 @@ export default function AuthScreen({ onPendingSignup }: AuthScreenProps) {
                     numberOfLines={1}
                   >
                     Mechanic
+                  </Text>
+                </Pressable>
+
+                <Pressable
+                  style={[
+                    styles.roleBtn,
+                    role === "partner" && styles.roleBtnActive,
+                  ]}
+                  onPress={() => setRole("partner")}
+                >
+                  <UserIcon
+                    size={15}
+                    color={role === "partner" ? "#ffffff" : "#5b6b73"}
+                  />
+                  <Text
+                    style={[
+                      styles.roleBtnText,
+                      role === "partner" && styles.roleBtnTextActive,
+                    ]}
+                    numberOfLines={1}
+                  >
+                    Partner
                   </Text>
                 </Pressable>
               </View>
@@ -585,7 +590,7 @@ export default function AuthScreen({ onPendingSignup }: AuthScreenProps) {
                     acceptedTerms && styles.checkboxChecked,
                   ]}
                 >
-                  {acceptedTerms && <Text style={styles.checkmark}>✓</Text>}
+                  {acceptedTerms && <Text style={styles.checkmark}>âœ“</Text>}
                 </Pressable>
                 <Text style={styles.checkText}>
                   I agree to the{" "}
@@ -972,3 +977,4 @@ const styles = StyleSheet.create({
     color: "#5b6b73",
   },
 });
+

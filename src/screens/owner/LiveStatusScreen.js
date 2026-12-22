@@ -1,78 +1,72 @@
-
-import React, {
-  useState,
-  useEffect,
-  useCallback,
-} from 'react';
-
+﻿import React, { useCallback, useEffect, useState } from 'react';
 import {
-  View,
-  Text,
-  FlatList,
-  StyleSheet,
   ActivityIndicator,
-  Alert,
+  FlatList,
   RefreshControl,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
+import { useRouter } from 'expo-router';
 
-import {
-  getOwnerRequests,
-} from '../../services/mechanicRequestService';
-
+import { getOwnerRequests } from '../../services/mechanicRequestService';
 import StatusBadge from '../../components/StatusBadge';
+import { useSessionProfile } from '../../lib/session';
 
-const OwnerTrackingScreen = ({ route }) => {
-  const ownerId = route.params?.ownerId || 1;
+const STAGES = ['pending', 'accepted', 'in_progress', 'completed'];
+
+const LiveStatusScreen = () => {
+  const router = useRouter();
+  const { profile, loading: profileLoading, error: profileError, reload } =
+    useSessionProfile();
 
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState('');
+
+  const ownerId = profile?.id ?? null;
+  const isOwner = profile?.role === 'ev_owner';
 
   const loadRequests = useCallback(async () => {
+    if (!ownerId || !isOwner) {
+      setLoading(false);
+      setRefreshing(false);
+      return;
+    }
     try {
+      setError('');
       const data = await getOwnerRequests(ownerId);
-      setRequests(data);
-    } catch (error) {
-      Alert.alert('Error', error.message);
+      setRequests(Array.isArray(data) ? data : []);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not load requests.');
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [ownerId]);
+  }, [ownerId, isOwner]);
 
   useEffect(() => {
-    loadRequests();
-
-    const interval = setInterval(loadRequests, 5000);
-
+    if (!ownerId || !isOwner) return;
+    void loadRequests();
+    const interval = setInterval(() => {
+      void loadRequests();
+    }, 5000);
     return () => clearInterval(interval);
-  }, [loadRequests]);
-
-  const stages = [
-    'pending',
-    'accepted',
-    'in_progress',
-    'completed',
-  ];
+  }, [ownerId, isOwner, loadRequests]);
 
   const getProgress = (status) => {
     if (status === 'declined') return -1;
-    return stages.indexOf(status);
+    return STAGES.indexOf(status);
   };
 
   const renderRequest = ({ item }) => {
     const progress = getProgress(item.status);
-
     return (
       <View style={styles.card}>
-        <Text style={styles.vehicle}>
-          {item.vehicle_name}
-        </Text>
-
-        <Text style={styles.problem}>
-          {item.problem_description}
-        </Text>
-
+        <Text style={styles.vehicle}>{item.vehicle_name}</Text>
+        <Text style={styles.problem}>{item.problem_description}</Text>
         <Text style={styles.mechanic}>
           Mechanic: {item.mechanic_name || 'Assigned Mechanic'}
         </Text>
@@ -83,33 +77,20 @@ const OwnerTrackingScreen = ({ route }) => {
         </View>
 
         {item.status === 'declined' ? (
-          <Text style={styles.declined}>
-            Your request was declined.
-          </Text>
+          <Text style={styles.declined}>Your request was declined.</Text>
         ) : (
           <View style={styles.timeline}>
-            {stages.map((stage, index) => {
+            {STAGES.map((stage, index) => {
               const completed = progress >= index;
-
               return (
                 <View key={stage} style={styles.stage}>
-                  <View
-                    style={[
-                      styles.dot,
-                      completed && styles.activeDot,
-                    ]}
-                  />
-
+                  <View style={[styles.dot, completed && styles.activeDot]} />
                   <Text
-                    style={[
-                      styles.stageText,
-                      completed && styles.activeText,
-                    ]}
+                    style={[styles.stageText, completed && styles.activeText]}
                   >
                     {stage === 'in_progress'
                       ? 'In Progress'
-                      : stage.charAt(0).toUpperCase() +
-                        stage.slice(1)}
+                      : stage.charAt(0).toUpperCase() + stage.slice(1)}
                   </Text>
                 </View>
               );
@@ -120,7 +101,7 @@ const OwnerTrackingScreen = ({ route }) => {
     );
   };
 
-  if (loading) {
+  if (profileLoading || (loading && profile)) {
     return (
       <View style={styles.center}>
         <ActivityIndicator size="large" color="#16A34A" />
@@ -129,33 +110,65 @@ const OwnerTrackingScreen = ({ route }) => {
     );
   }
 
+  if (profileError || !profile) {
+    return (
+      <View style={styles.center}>
+        <Text style={styles.errorText}>{profileError || 'Profile unavailable.'}</Text>
+        <TouchableOpacity style={styles.secondaryButton} onPress={() => void reload()}>
+          <Text style={styles.secondaryButtonText}>Try Again</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.secondaryButton} onPress={() => router.back()}>
+          <Text style={styles.secondaryButtonText}>Go Back</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
+  if (!isOwner) {
+    return (
+      <View style={styles.center}>
+        <Text style={styles.errorText}>
+          Only EV owner accounts can track mechanic requests.
+        </Text>
+        <TouchableOpacity style={styles.secondaryButton} onPress={() => router.back()}>
+          <Text style={styles.secondaryButtonText}>Go Back</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
       <Text style={styles.heading}>Service Tracking</Text>
+      <Text style={styles.subtitle}>Monitor your mechanic requests.</Text>
 
-      <Text style={styles.subtitle}>
-        Monitor your mechanic requests.
-      </Text>
+      {error ? (
+        <View style={styles.errorBox}>
+          <Text style={styles.errorText}>{error}</Text>
+        </View>
+      ) : null}
 
       <FlatList
         data={requests}
-        keyExtractor={(item) => item.id.toString()}
+        keyExtractor={(item) => String(item.id)}
         renderItem={renderRequest}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
             onRefresh={() => {
               setRefreshing(true);
-              loadRequests();
+              void loadRequests();
             }}
           />
         }
         ListEmptyComponent={
-          <Text style={styles.empty}>
-            You have no mechanic requests yet.
-          </Text>
+          <Text style={styles.empty}>You have no mechanic requests yet.</Text>
         }
       />
+
+      <TouchableOpacity style={styles.secondaryButton} onPress={() => router.back()}>
+        <Text style={styles.secondaryButtonText}>Back to Dashboard</Text>
+      </TouchableOpacity>
     </View>
   );
 };
@@ -240,17 +253,44 @@ const styles = StyleSheet.create({
     color: '#DC2626',
     fontWeight: 'bold',
   },
+  errorBox: {
+    backgroundColor: '#FEF2F2',
+    borderWidth: 1,
+    borderColor: '#FECACA',
+    borderRadius: 10,
+    padding: 12,
+    marginBottom: 14,
+  },
+  errorText: {
+    color: '#B91C1C',
+    marginBottom: 8,
+  },
   empty: {
     textAlign: 'center',
     marginTop: 50,
     color: '#64748B',
+  },
+  secondaryButton: {
+    padding: 14,
+    borderRadius: 10,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#CBD5E1',
+    backgroundColor: '#FFFFFF',
+    marginTop: 8,
+  },
+  secondaryButtonText: {
+    color: '#334155',
+    fontWeight: '600',
   },
   center: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     gap: 10,
+    padding: 24,
+    backgroundColor: '#F1F5F9',
   },
 });
 
-export default OwnerTrackingScreen;
+export default LiveStatusScreen;

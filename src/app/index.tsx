@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+﻿import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import type { User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { API_BASE_URL, formatRole } from "@/lib/api";
+import { clearSessionProfile, setSessionProfile } from "@/lib/session";
 import type { PendingSignupProfile, ServerProfile } from "@/lib/api";
 import AuthScreen from "@/components/AuthScreen";
 import DashboardScreen from "@/components/DashboardScreen";
@@ -56,6 +57,7 @@ export default function IndexScreen() {
           }
 
           const data: ServerProfile = await response.json();
+          setSessionProfile(data);
           setProfile(data);
           setSyncError("");
           return;
@@ -82,6 +84,7 @@ export default function IndexScreen() {
         pendingSignupRef.current = null;
         void syncProfileWithServer(currentUser, pending);
       } else {
+        clearSessionProfile();
         setProfile(null);
         setSyncError("");
       }
@@ -96,6 +99,7 @@ export default function IndexScreen() {
   const handleSignOut = async () => {
     try {
       await signOut(auth);
+      clearSessionProfile();
     } catch {
       setSyncError("Could not sign out. Please try again.");
     }
@@ -128,10 +132,13 @@ export default function IndexScreen() {
   return (
     <DashboardScreen
       user={{
+        id: profile?.id ?? null,
         displayName,
         email: profile?.email || user.email || "",
+        role: profile?.role || "ev_owner",
         roleLabel: formatRole(profile?.role || "ev_owner"),
         phone: profile?.phone,
+        emailVerified: user.emailVerified,
       }}
       getIdToken={() => user.getIdToken()}
       syncError={syncError}
@@ -148,3 +155,4 @@ const styles = StyleSheet.create({
     backgroundColor: "#f3faf7",
   },
 });
+

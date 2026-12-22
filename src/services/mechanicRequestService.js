@@ -1,22 +1,26 @@
-
-import api from './api';
+﻿import { apiRequest } from '../lib/api';
 
 // Create a new mechanic request
 export const createMechanicRequest = (requestData) => {
-  return api('/mechanic-requests/', {
+  return apiRequest('/mechanic-requests/', {
     method: 'POST',
     body: JSON.stringify(requestData),
   });
 };
 
+// List active mechanics so an owner can choose a recipient
+export const getMechanics = () => {
+  return apiRequest('/mechanic-requests/mechanics');
+};
+
 // Get requests received by mechanic
 export const getMechanicRequests = (mechanicId) => {
-  return api(`/mechanic-requests/mechanic/${mechanicId}`);
+  return apiRequest(`/mechanic-requests/mechanic/${mechanicId}`);
 };
 
 // Get requests sent by owner
 export const getOwnerRequests = (ownerId) => {
-  return api(`/mechanic-requests/owner/${ownerId}`);
+  return apiRequest(`/mechanic-requests/owner/${ownerId}`);
 };
 
 // Accept or decline a request
@@ -25,7 +29,7 @@ export const respondToRequest = (
   mechanicId,
   decision
 ) => {
-  return api(`/mechanic-requests/${requestId}/decision`, {
+  return apiRequest(`/mechanic-requests/${requestId}/decision`, {
     method: 'PATCH',
     body: JSON.stringify({
       mechanic_id: mechanicId,
@@ -40,7 +44,7 @@ export const updateServiceStatus = (
   mechanicId,
   status
 ) => {
-  return api(`/mechanic-requests/${requestId}/status`, {
+  return apiRequest(`/mechanic-requests/${requestId}/status`, {
     method: 'PATCH',
     body: JSON.stringify({
       mechanic_id: mechanicId,
