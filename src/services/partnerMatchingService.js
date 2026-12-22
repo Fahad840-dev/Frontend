@@ -1,45 +1,64 @@
-
 import api from './api';
 
-// Find matching EV service partners
-export const findMatchingPartners = (service, location) => {
-  return api(
-    `/partners/match?service=${encodeURIComponent(service)}&location=${encodeURIComponent(location)}`
-  );
-};
-
-// Send a request to a selected partner
-export const sendPartnerRequest = (
-  customerId,
-  partnerId,
-  service
-) => {
-  return api('/requests', {
+// Register a partner garage (requires active partner account)
+export const registerPartnerGarage = (payload) => {
+  return api('/partner-matching/garage', {
     method: 'POST',
-    body: JSON.stringify({
-      customer_id: customerId,
-      partner_id: partnerId,
-      service,
-    }),
+    body: JSON.stringify(payload),
   });
 };
 
-// Get requests received by a partner
-export const getPartnerRequests = (partnerId) => {
-  return api(`/partners/${partnerId}/requests`);
-};
-
-// Accept or reject a partner request
-export const updatePartnerRequest = (requestId, status) => {
-  return api(`/requests/${requestId}`, {
+// Toggle garage availability
+export const updateGarageAvailability = (isAvailable) => {
+  return api('/partner-matching/garage/availability', {
     method: 'PATCH',
-    body: JSON.stringify({
-      status,
-    }),
+    body: JSON.stringify({ is_available: Boolean(isAvailable) }),
   });
 };
 
-// Get customer request history and status
-export const getCustomerPartnerRequests = (customerId) => {
-  return api(`/customers/${customerId}/requests`);
+// Match available partner garages for an existing service issue
+export const matchPartnersForIssue = (issueId) => {
+  return api(`/partner-matching/issues/${issueId}/match`, {
+    method: 'POST',
+  });
 };
+
+// Get authenticated partner dashboard & incoming requests
+export const getPartnerDashboard = () => {
+  return api('/partner-matching/dashboard');
+};
+
+// Accept or decline a partner request (decision: 'accepted' | 'declined')
+export const decidePartnerRequest = (requestId, decision) => {
+  const normalized =
+    decision === 'Accepted'
+      ? 'accepted'
+      : decision === 'Rejected' || decision === 'Declined'
+      ? 'declined'
+      : decision;
+  return api(`/partner-matching/requests/${requestId}/decision`, {
+    method: 'PATCH',
+    body: JSON.stringify({ decision: normalized }),
+  });
+};
+
+// Update accepted request progress (status: 'in_progress' | 'completed')
+export const updatePartnerRequestStatus = (requestId, status) => {
+  return api(`/partner-matching/requests/${requestId}/status`, {
+    method: 'PATCH',
+    body: JSON.stringify({ status }),
+  });
+};
+
+// Update partner live GPS coordinates for an active request
+export const updatePartnerLocation = (requestId, latitude, longitude) => {
+  return api(`/partner-matching/requests/${requestId}/location`, {
+    method: 'PATCH',
+    body: JSON.stringify({ latitude, longitude }),
+  });
+};
+
+// Compatibility aliases for existing teammate screens
+export const getPartnerRequests = () => getPartnerDashboard();
+export const updatePartnerRequest = (requestId, decision) =>
+  decidePartnerRequest(requestId, decision);

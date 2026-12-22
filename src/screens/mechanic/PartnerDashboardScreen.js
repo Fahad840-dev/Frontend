@@ -30,7 +30,7 @@ export default function PartnerDashboardScreen() {
     try {
       setLoading(true);
 
-      const result = await getPartnerRequests(partnerId);
+      const result = await getPartnerRequests();
 
       setRequests(result.requests || []);
 
@@ -77,15 +77,15 @@ export default function PartnerDashboardScreen() {
       <View style={styles.topRow}>
 
         <Text style={styles.requestTitle}>
-          Request #{item.id}
+          Request #{item.request_id ?? item.id}
         </Text>
 
         <Text
           style={[
             styles.status,
-            item.status === 'Accepted'
+            item.status === 'accepted' || item.status === 'Accepted'
               ? styles.accepted
-              : item.status === 'Rejected'
+              : item.status === 'declined' || item.status === 'Rejected'
               ? styles.rejected
               : styles.pending,
           ]}
@@ -98,31 +98,31 @@ export default function PartnerDashboardScreen() {
       <View style={styles.divider} />
 
       <Text style={styles.info}>
-        Customer ID: {item.customer_id}
+        Owner: {item.owner_name || item.customer_id}
       </Text>
 
       <Text style={styles.info}>
-        Service: {item.service}
+        Service: {item.title || item.category || item.service}
       </Text>
 
       <Text style={styles.info}>
-        Compatibility: {item.compatibility}%
+        Match Score: {item.match_score ?? item.compatibility ?? 0}%
       </Text>
 
       <Text style={styles.info}>
         Received: {item.created_at || 'Not available'}
       </Text>
 
-      {item.status === 'Pending' && (
+      {item.status === 'pending' || item.status === 'Pending' && (
 
         <View style={styles.buttonRow}>
 
           <TouchableOpacity
             style={styles.acceptButton}
             disabled={updatingId !== null}
-            onPress={() => handleStatus(item.id, 'Accepted')}
+            onPress={() => handleStatus(item.request_id ?? item.id, 'accepted')}
           >
-            {updatingId === item.id ? (
+            {updatingId === (item.request_id ?? item.id) ? (
               <ActivityIndicator color="#FFFFFF" />
             ) : (
               <Text style={styles.buttonText}>Accept</Text>
@@ -132,7 +132,7 @@ export default function PartnerDashboardScreen() {
           <TouchableOpacity
             style={styles.rejectButton}
             disabled={updatingId !== null}
-            onPress={() => handleStatus(item.id, 'Rejected')}
+            onPress={() => handleStatus(item.request_id ?? item.id, 'declined')}
           >
             <Text style={styles.buttonText}>Reject</Text>
           </TouchableOpacity>
@@ -178,7 +178,7 @@ export default function PartnerDashboardScreen() {
 
         <FlatList
           data={requests}
-          keyExtractor={(item) => item.id.toString()}
+          keyExtractor={(item) => String(item.request_id ?? item.id)}
           renderItem={renderRequest}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: 30 }}
