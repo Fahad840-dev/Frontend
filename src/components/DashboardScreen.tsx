@@ -1293,50 +1293,24 @@ export default function DashboardScreen({
         ) : null}
 
         <View style={styles.quickLinks}>
-          {(user.role === "mechanic" || user.role === "service_center") ? (
-            <Pressable
-              style={styles.quickLinkBtn}
-              onPress={() => router.push("/mechanic-requests")}
-            >
-              <Text style={styles.quickLinkText}>Mechanic Requests</Text>
-            </Pressable>
-          ) : user.role === "partner" ? (
-            <>
-              <Pressable
-                style={styles.quickLinkBtn}
-                onPress={() => router.push("/partner-dashboard")}
-              >
-                <Text style={styles.quickLinkText}>Partner Dashboard</Text>
-              </Pressable>
-              <Pressable
-                style={styles.quickLinkBtn}
-                onPress={() => router.push("/partner-garage")}
-              >
-                <Text style={styles.quickLinkText}>Register Garage</Text>
-              </Pressable>
-            </>
-          ) : (
-            <>
-              <Pressable
-                style={styles.quickLinkBtn}
-                onPress={() => router.push("/request-mechanic")}
-              >
-                <Text style={styles.quickLinkText}>Request Mechanic</Text>
-              </Pressable>
-              <Pressable
-                style={styles.quickLinkBtn}
-                onPress={() => router.push("/tracking")}
-              >
-                <Text style={styles.quickLinkText}>Track Requests</Text>
-              </Pressable>
-              <Pressable
-                style={styles.quickLinkBtn}
-                onPress={() => router.push("/partner-matching")}
-              >
-                <Text style={styles.quickLinkText}>Find Partners</Text>
-              </Pressable>
-            </>
-          )}
+          <Pressable
+            style={styles.quickLinkBtn}
+            onPress={() => router.push("/request-mechanic")}
+          >
+            <Text style={styles.quickLinkText}>Request Mechanic</Text>
+          </Pressable>
+          <Pressable
+            style={styles.quickLinkBtn}
+            onPress={() => router.push("/tracking")}
+          >
+            <Text style={styles.quickLinkText}>Track Requests</Text>
+          </Pressable>
+          <Pressable
+            style={styles.quickLinkBtn}
+            onPress={() => router.push("/partner-matching")}
+          >
+            <Text style={styles.quickLinkText}>Find Partners</Text>
+          </Pressable>
         </View>
 
         {activeTab === "dashboard" ? (

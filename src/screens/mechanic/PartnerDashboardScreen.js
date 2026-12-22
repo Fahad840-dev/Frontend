@@ -282,18 +282,12 @@ const PartnerDashboardScreen = () => {
         <TouchableOpacity style={styles.secondaryButton} onPress={() => void loadDashboard()}>
           <Text style={styles.secondaryButtonText}>I already registered - Refresh</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.secondaryButton} onPress={() => router.back()}>
-          <Text style={styles.secondaryButtonText}>Back to Dashboard</Text>
-        </TouchableOpacity>
       </View>
     );
   }
 
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>Partner Dashboard</Text>
-      <Text style={styles.subtitle}>Manage incoming EV service requests.</Text>
-
       {garage ? (
         <View style={styles.garageCard}>
           <Text style={styles.garageName}>{garage.garage_name}</Text>
@@ -364,10 +358,6 @@ const PartnerDashboardScreen = () => {
           <Text style={styles.emptyText}>No incoming requests available.</Text>
         }
       />
-
-      <TouchableOpacity style={styles.secondaryButton} onPress={() => router.back()}>
-        <Text style={styles.secondaryButtonText}>Back to Dashboard</Text>
-      </TouchableOpacity>
     </View>
   );
 };
@@ -375,12 +365,11 @@ const PartnerDashboardScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F3F7F6',
-    padding: 18,
+    backgroundColor: 'transparent',
   },
   center: {
     flex: 1,
-    backgroundColor: '#F3F7F6',
+    backgroundColor: 'transparent',
     justifyContent: 'center',
     alignItems: 'center',
     padding: 24,

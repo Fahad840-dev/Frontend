@@ -9,7 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+
 
 import RequestCard from '../../components/RequestCard';
 import {
@@ -20,7 +20,6 @@ import {
 import { useSessionProfile } from '../../lib/session';
 
 const MechanicRequestsScreen = () => {
-  const router = useRouter();
   const { profile, loading: profileLoading, error: profileError, reload } =
     useSessionProfile();
 
@@ -120,9 +119,6 @@ const MechanicRequestsScreen = () => {
         <TouchableOpacity style={styles.secondaryButton} onPress={() => void reload()}>
           <Text style={styles.secondaryButtonText}>Try Again</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.secondaryButton} onPress={() => router.back()}>
-          <Text style={styles.secondaryButtonText}>Go Back</Text>
-        </TouchableOpacity>
       </View>
     );
   }
@@ -133,18 +129,12 @@ const MechanicRequestsScreen = () => {
         <Text style={styles.errorText}>
           Only mechanic accounts can view incoming mechanic requests.
         </Text>
-        <TouchableOpacity style={styles.secondaryButton} onPress={() => router.back()}>
-          <Text style={styles.secondaryButtonText}>Go Back</Text>
-        </TouchableOpacity>
       </View>
     );
   }
 
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>Mechanic Requests</Text>
-      <Text style={styles.subtitle}>Manage your incoming service requests</Text>
-
       {error ? (
         <View style={styles.errorBox}>
           <Text style={styles.errorText}>{error}</Text>
@@ -177,10 +167,6 @@ const MechanicRequestsScreen = () => {
           <Text style={styles.empty}>No mechanic requests available.</Text>
         }
       />
-
-      <TouchableOpacity style={styles.secondaryButton} onPress={() => router.back()}>
-        <Text style={styles.secondaryButtonText}>Back to Dashboard</Text>
-      </TouchableOpacity>
     </View>
   );
 };
@@ -188,18 +174,7 @@ const MechanicRequestsScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F1F5F9',
-    padding: 16,
-  },
-  heading: {
-    fontSize: 25,
-    fontWeight: 'bold',
-    color: '#0F172A',
-    marginBottom: 6,
-  },
-  subtitle: {
-    color: '#64748B',
-    marginBottom: 20,
+    backgroundColor: 'transparent',
   },
   center: {
     flex: 1,
@@ -207,7 +182,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     padding: 24,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: 'transparent',
   },
   empty: {
     textAlign: 'center',

@@ -2,6 +2,7 @@
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
+  Linking,
   Modal,
   Platform,
   Pressable,
@@ -22,16 +23,16 @@ import {
 } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import type { PendingSignupProfile, UserRole } from "@/lib/api";
+import { ROLE_META, SELF_SIGNUP_STAFF_ROLES } from "@/lib/roles";
+import { APK_DOWNLOAD_URL, IS_STAFF_PORTAL } from "@/lib/variant";
 import {
   BoltIcon,
-  CarIcon,
   EyeIcon,
   LockIcon,
   MailIcon,
   PakistanFlag,
   PhoneIcon,
   UserIcon,
-  WrenchIcon,
 } from "@/components/Icons";
 
 const MIN_PASSWORD_LENGTH = 12;
@@ -95,7 +96,9 @@ export default function AuthScreen({ onPendingSignup }: AuthScreenProps) {
   const [loginNotice, setLoginNotice] = useState<Notice | null>(null);
 
   // Register state
-  const [role, setRole] = useState<UserRole>("ev_owner");
+  const [role, setRole] = useState<UserRole>(
+    IS_STAFF_PORTAL ? "mechanic" : "ev_owner"
+  );
   const [fullName, setFullName] = useState("");
   const [registerEmail, setRegisterEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -236,7 +239,7 @@ export default function AuthScreen({ onPendingSignup }: AuthScreenProps) {
       onPendingSignup({
         full_name: trimmedName,
         phone: trimmedPhone || undefined,
-        role,
+        role: IS_STAFF_PORTAL ? role : "ev_owner",
       });
       const credential = await createUserWithEmailAndPassword(
         auth,
@@ -317,10 +320,14 @@ export default function AuthScreen({ onPendingSignup }: AuthScreenProps) {
           <View style={styles.brand}>
             <View style={styles.brandRow}>
               <BoltIcon size={28} />
-              <Text style={styles.brandName}>EVCare</Text>
+              <Text style={styles.brandName}>
+                {IS_STAFF_PORTAL ? "EV Care Portal" : "EVCare"}
+              </Text>
             </View>
             <Text style={styles.brandTag}>
-              EV CARE &amp; SMART MOBILITY PLATFORM Â· PAKISTAN
+              {IS_STAFF_PORTAL
+                ? "STAFF OPERATIONS PORTAL | PAKISTAN"
+                : "EV CARE & SMART MOBILITY PLATFORM Â· PAKISTAN"}
             </Text>
           </View>
 
@@ -332,10 +339,28 @@ export default function AuthScreen({ onPendingSignup }: AuthScreenProps) {
                 </View>
                 <Text style={styles.title}>Sign In to Your Account</Text>
                 <Text style={styles.subtitle}>
-                  Access your EV battery health, service history, and charging
-                  map
+                  {IS_STAFF_PORTAL
+                    ? "Sign in to manage service requests, estimates, and roadside dispatch"
+                    : "Access your EV battery health, service history, and charging map"}
                 </Text>
               </View>
+
+              {IS_STAFF_PORTAL && (
+                <View style={styles.portalCallout}>
+                  <Text style={styles.portalCalloutText}>
+                    Are you an EV owner? Use the EV Care Android app.
+                  </Text>
+                  {APK_DOWNLOAD_URL ? (
+                    <Pressable
+                      onPress={() => void Linking.openURL(APK_DOWNLOAD_URL)}
+                    >
+                      <Text style={styles.portalCalloutLink}>
+                        Download Android App
+                      </Text>
+                    </Pressable>
+                  ) : null}
+                </View>
+              )}
 
               <View style={styles.field}>
                 <Text style={styles.label}>Email or Pakistani Mobile Number</Text>
@@ -438,80 +463,49 @@ export default function AuthScreen({ onPendingSignup }: AuthScreenProps) {
             <View style={styles.card}>
               <View style={styles.cardHeader}>
                 <View style={styles.badge}>
-                  <Text style={styles.badgeText}>GET STARTED</Text>
+                  <Text style={styles.badgeText}>
+                    {IS_STAFF_PORTAL ? "STAFF ONBOARDING" : "GET STARTED"}
+                  </Text>
                 </View>
-                <Text style={styles.title}>Join EVCare</Text>
+                <Text style={styles.title}>
+                  {IS_STAFF_PORTAL ? "Create your staff account" : "Join EVCare"}
+                </Text>
                 <Text style={styles.subtitle}>
-                  Register your electric vehicle for smart care and diagnostics
+                  {IS_STAFF_PORTAL
+                    ? "Mechanic, workshop, roadside & station teams"
+                    : "Register your electric vehicle for smart care and diagnostics"}
                 </Text>
               </View>
 
-              <View style={styles.roleToggle}>
-                <Pressable
-                  style={[
-                    styles.roleBtn,
-                    role === "ev_owner" && styles.roleBtnActive,
-                  ]}
-                  onPress={() => setRole("ev_owner")}
-                >
-                  <CarIcon
-                    size={15}
-                    color={role === "ev_owner" ? "#ffffff" : "#5b6b73"}
-                  />
-                  <Text
-                    style={[
-                      styles.roleBtnText,
-                      role === "ev_owner" && styles.roleBtnTextActive,
-                    ]}
-                  >
-                    EV Owner
-                  </Text>
-                </Pressable>
-
-                <Pressable
-                  style={[
-                    styles.roleBtn,
-                    role === "mechanic" && styles.roleBtnActive,
-                  ]}
-                  onPress={() => setRole("mechanic")}
-                >
-                  <WrenchIcon
-                    size={15}
-                    color={role === "mechanic" ? "#ffffff" : "#5b6b73"}
-                  />
-                  <Text
-                    style={[
-                      styles.roleBtnText,
-                      role === "mechanic" && styles.roleBtnTextActive,
-                    ]}
-                    numberOfLines={1}
-                  >
-                    Mechanic
-                  </Text>
-                </Pressable>
-
-                <Pressable
-                  style={[
-                    styles.roleBtn,
-                    role === "partner" && styles.roleBtnActive,
-                  ]}
-                  onPress={() => setRole("partner")}
-                >
-                  <UserIcon
-                    size={15}
-                    color={role === "partner" ? "#ffffff" : "#5b6b73"}
-                  />
-                  <Text
-                    style={[
-                      styles.roleBtnText,
-                      role === "partner" && styles.roleBtnTextActive,
-                    ]}
-                    numberOfLines={1}
-                  >
-                    Partner
-                  </Text>
-                </Pressable>
-              </View>
+              {IS_STAFF_PORTAL && (
+                <View style={styles.field}>
+                  <Text style={styles.label}>Staff Role</Text>
+                  <View style={styles.roleGrid}>
+                    {SELF_SIGNUP_STAFF_ROLES.map((key) => {
+                      const active = role === key;
+                      return (
+                        <Pressable
+                          key={key}
+                          style={[
+                            styles.roleOption,
+                            active && styles.roleBtnActive,
+                          ]}
+                          onPress={() => setRole(key)}
+                        >
+                          <Text
+                            style={[
+                              styles.roleOptionText,
+                              active && styles.roleBtnTextActive,
+                            ]}
+                          >
+                            {ROLE_META[key].label}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                </View>
+              )}
 
               <View style={styles.field}>
                 <Text style={styles.label}>Full Name</Text>
@@ -620,7 +614,9 @@ export default function AuthScreen({ onPendingSignup }: AuthScreenProps) {
                 {registerBusy ? (
                   <ActivityIndicator color="#ffffff" />
                 ) : (
-                  <Text style={styles.btnPrimaryText}>Create Free Account</Text>
+                  <Text style={styles.btnPrimaryText}>
+                    {IS_STAFF_PORTAL ? "Create Staff Account" : "Create Free Account"}
+                  </Text>
                 )}
               </Pressable>
 
@@ -746,34 +742,58 @@ const styles = StyleSheet.create({
     color: "#5b6b73",
     textAlign: "center",
   },
-  roleToggle: {
+  roleGrid: {
     flexDirection: "row",
-    backgroundColor: "#f1f5f4",
-    borderRadius: 10,
-    padding: 4,
-    gap: 4,
-    borderWidth: 1,
-    borderColor: "#e6efec",
+    flexWrap: "wrap",
+    gap: 8,
   },
-  roleBtn: {
-    flex: 1,
-    flexDirection: "row",
+  roleOption: {
+    flexGrow: 1,
+    flexBasis: "45%",
+    minHeight: 42,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: 9,
+    borderWidth: 1,
+    borderColor: "#dfe8e5",
+    backgroundColor: "#ffffff",
     alignItems: "center",
     justifyContent: "center",
-    gap: 6,
-    paddingVertical: 9,
-    borderRadius: 7,
+  },
+  roleOptionText: {
+    fontSize: 12.5,
+    fontWeight: "600",
+    color: "#334155",
+    textAlign: "center",
   },
   roleBtnActive: {
     backgroundColor: "#00c389",
-  },
-  roleBtnText: {
-    fontSize: 12.5,
-    fontWeight: "600",
-    color: "#5b6b73",
+    borderColor: "#00c389",
   },
   roleBtnTextActive: {
     color: "#ffffff",
+  },
+  portalCallout: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    backgroundColor: "#f0fdf8",
+    borderWidth: 1,
+    borderColor: "#d3f3e6",
+    borderRadius: 9,
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+  },
+  portalCalloutText: {
+    fontSize: 12.5,
+    color: "#334155",
+  },
+  portalCalloutLink: {
+    fontSize: 12.5,
+    fontWeight: "700",
+    color: "#047857",
   },
   field: {
     gap: 6,

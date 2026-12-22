@@ -1,0 +1,33 @@
+export const colors = {
+  primary: "#00c389",
+  primaryDark: "#047857",
+  primarySoft: "#dff7ee",
+  primaryTint: "#f0fdf8",
+  appBg: "#f3faf7",
+  surface: "#ffffff",
+  border: "#e6efec",
+  inputBorder: "#dfe8e5",
+  text: "#0f172a",
+  textSecondary: "#334155",
+  muted: "#5b6b73",
+  subtle: "#7c8c94",
+  placeholder: "#9aa7b0",
+  link: "#1d74c6",
+  danger: "#b91c1c",
+  dangerBg: "#fef2f2",
+  dangerBorder: "#fecaca",
+  success: "#065f46",
+  successBg: "#ecfdf5",
+  successBorder: "#a7f3d0",
+  warning: "#92400e",
+  warningBg: "#fffbeb",
+  warningBorder: "#fde68a",
+};
+
+export const radius = {
+  sm: 6,
+  md: 9,
+  lg: 14,
+  xl: 16,
+  pill: 999,
+};

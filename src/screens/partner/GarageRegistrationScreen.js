@@ -133,9 +133,6 @@ const GarageRegistrationScreen = () => {
     return (
       <View style={styles.center}>
         <Text style={styles.errorText}>{profileError || 'Profile unavailable.'}</Text>
-        <TouchableOpacity style={styles.secondaryButton} onPress={() => router.back()}>
-          <Text style={styles.secondaryButtonText}>Go Back</Text>
-        </TouchableOpacity>
       </View>
     );
   }
@@ -146,9 +143,6 @@ const GarageRegistrationScreen = () => {
         <Text style={styles.errorText}>
           Only service partner accounts can register a garage.
         </Text>
-        <TouchableOpacity style={styles.secondaryButton} onPress={() => router.back()}>
-          <Text style={styles.secondaryButtonText}>Go Back</Text>
-        </TouchableOpacity>
       </View>
     );
   }
@@ -249,10 +243,6 @@ const GarageRegistrationScreen = () => {
           <Text style={styles.buttonText}>Register Garage</Text>
         )}
       </TouchableOpacity>
-
-      <TouchableOpacity style={styles.secondaryButton} onPress={() => router.back()}>
-        <Text style={styles.secondaryButtonText}>Back to Dashboard</Text>
-      </TouchableOpacity>
     </ScrollView>
   );
 };
@@ -260,15 +250,17 @@ const GarageRegistrationScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F3F7F6',
+    backgroundColor: 'transparent',
   },
   content: {
-    padding: 20,
+    width: '100%',
+    maxWidth: 760,
+    alignSelf: 'center',
     paddingBottom: 40,
   },
   center: {
     flex: 1,
-    backgroundColor: '#F3F7F6',
+    backgroundColor: 'transparent',
     justifyContent: 'center',
     alignItems: 'center',
     padding: 24,

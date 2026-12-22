@@ -2,6 +2,8 @@ import Constants from "expo-constants";
 import { Platform } from "react-native";
 import type { ImageSourcePropType } from "react-native";
 import { auth } from "@/lib/firebase";
+import { getRoleMeta } from "@/lib/roles";
+import type { RoleKey } from "@/lib/roles";
 
 const DEFAULT_API_PORT = 8000;
 
@@ -52,7 +54,7 @@ export const resolveApiBaseUrl = (): string => {
 
 export const API_BASE_URL = resolveApiBaseUrl();
 
-export type UserRole = "ev_owner" | "mechanic" | "service_center" | "partner";
+export type UserRole = RoleKey;
 
 export type ImageKey =
   | "byd-atto-3"
@@ -89,6 +91,7 @@ export interface ServerProfile {
   email: string;
   phone: string | null;
   role: UserRole | string;
+  preferred_language?: "en" | "ur";
 }
 
 export interface PendingSignupProfile {
@@ -421,11 +424,7 @@ export const mapApiVehicle = (v: ApiVehicle): EVVehicle => ({
 });
 
 export const formatRole = (role: string) =>
-  role === "mechanic" || role === "service_center"
-    ? "Service Center / Mechanic"
-    : role === "partner"
-    ? "Service Partner"
-    : "EV Owner";
+  getRoleMeta(role)?.label ?? "Unsupported Role";
 
 export class ApiError extends Error {
   status: number;
