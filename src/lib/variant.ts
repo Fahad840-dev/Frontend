@@ -1,7 +1,9 @@
 export type AppVariant = "owner" | "staff";
 
 export const APP_VARIANT: AppVariant =
-  process.env.EXPO_PUBLIC_APP_VARIANT === "staff" ? "staff" : "owner";
+  process.env.EXPO_PUBLIC_APP_VARIANT?.trim().toLowerCase() === "staff"
+    ? "staff"
+    : "owner";
 
 export const IS_OWNER_APP = APP_VARIANT === "owner";
 export const IS_STAFF_PORTAL = APP_VARIANT === "staff";

@@ -1,7 +1,7 @@
 import type { ConfigContext, ExpoConfig } from "expo/config";
 
 export default ({ config }: ConfigContext): ExpoConfig => {
-  const isStaff = process.env.EXPO_PUBLIC_APP_VARIANT === "staff";
+  const isStaff = process.env.EXPO_PUBLIC_APP_VARIANT?.trim().toLowerCase() === "staff";
 
   return {
     ...config,
