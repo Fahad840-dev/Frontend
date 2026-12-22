@@ -44,5 +44,10 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       typedRoutes: true,
       reactCompiler: true,
     },
+    extra: {
+      eas: {
+        projectId: "cae96096-7749-4e02-bffd-62b5c7eb6e00",
+      },
+    },
   };
 };

@@ -33,6 +33,7 @@ import {
   PakistanFlag,
   PhoneIcon,
   UserIcon,
+  GoogleIcon,
 } from "@/components/Icons";
 
 const MIN_PASSWORD_LENGTH = 12;
@@ -165,6 +166,23 @@ export default function AuthScreen({ onPendingSignup }: AuthScreenProps) {
         type: "error",
         text: mapFirebaseError(error, "Sign in failed."),
         action: canOfferRegister ? "register" : undefined,
+      });
+    } finally {
+      setLoginBusy(false);
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    setLoginNotice(null);
+    setLoginBusy(true);
+    try {
+      // Use Firebase Google auth provider
+      const provider = new firebase.auth.GoogleAuthProvider();
+      await signInWithPopup(auth, provider);
+    } catch (error) {
+      setLoginNotice({
+        type: "error",
+        text: mapFirebaseError(error, "Google sign-in failed."),
       });
     } finally {
       setLoginBusy(false);
@@ -430,17 +448,28 @@ export default function AuthScreen({ onPendingSignup }: AuthScreenProps) {
 
               {loginNotice && renderNotice(loginNotice)}
 
-              <Pressable
-                style={[styles.btnPrimary, loginBusy && styles.disabled]}
-                onPress={() => void handleSignIn()}
-                disabled={loginBusy}
-              >
-                {loginBusy ? (
-                  <ActivityIndicator color="#ffffff" />
-                ) : (
-                  <Text style={styles.btnPrimaryText}>Sign In</Text>
+<Pressable
+                  style={[styles.btnPrimary, loginBusy && styles.disabled]}
+                  onPress={() => void handleSignIn()}
+                  disabled={loginBusy}
+                >
+                  {loginBusy ? (
+                    <ActivityIndicator color="#ffffff" />
+                  ) : (
+                    <Text style={styles.btnPrimaryText}>Sign In</Text>
+                  )}
+                </Pressable>
+
+                {IS_STAFF_PORTAL ? null : (
+                  <Pressable
+                    style={styles.btnGoogle}
+                    onPress={() => void handleGoogleSignIn()}
+                    disabled={loginBusy}
+                  >
+                    <GoogleIcon size={20} />
+                    <Text style={styles.btnGoogleText}>Continue with Google</Text>
+                  </Pressable>
                 )}
-              </Pressable>
 
               <Pressable
                 style={styles.btnRegisterOutline}
