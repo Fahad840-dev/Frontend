@@ -4,6 +4,7 @@ import {
   Image,
   Linking,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -12,6 +13,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import Constants from "expo-constants";
 import { useRouter } from "expo-router";
 import * as Clipboard from "expo-clipboard";
 import * as Location from "expo-location";
@@ -23,10 +25,12 @@ import {
   INITIAL_VEHICLES,
   ISSUE_CATEGORIES,
   VEHICLE_ASSETS,
+  fetchAndroidRelease,
   formatIssueStatus,
   mapApiVehicle,
 } from "@/lib/api";
 import type {
+  AndroidReleaseBuild,
   ApiVehicle,
   EVVehicle,
   EmergencyRequest,
@@ -48,6 +52,7 @@ import {
   LivePulseDot,
   ThermalSparkline,
 } from "@/components/TelemetryWidgets";
+import { getDownloadPageUrl } from "@/lib/variant";
 
 export interface MobileDashboardUser {
   id?: number | null;
@@ -146,6 +151,44 @@ export default function DashboardScreen({
   const [garageLoading, setGarageLoading] = useState(true);
   const [garageError, setGarageError] = useState("");
   const [garageRefreshKey, setGarageRefreshKey] = useState(0);
+  const [availableUpdate, setAvailableUpdate] =
+    useState<AndroidReleaseBuild | null>(null);
+
+  useEffect(() => {
+    if (Platform.OS !== "android") {
+      return;
+    }
+    const configuredVersionCode = (
+      Constants.expoConfig as { android?: { versionCode?: number } } | null
+    )?.android?.versionCode;
+    const installedVersionCode = Number(
+      configuredVersionCode ?? Constants.nativeBuildVersion ?? 0
+    );
+    if (!Number.isFinite(installedVersionCode) || installedVersionCode <= 0) {
+      return;
+    }
+    let cancelled = false;
+    fetchAndroidRelease()
+      .then((info) => {
+        if (cancelled) {
+          return;
+        }
+        const release = info.release;
+        if (
+          release?.version_code &&
+          release.version_code > installedVersionCode &&
+          release.download_url
+        ) {
+          setAvailableUpdate(release);
+        } else {
+          setAvailableUpdate(null);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Modals
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -1237,6 +1280,22 @@ export default function DashboardScreen({
         {syncError ? (
           <View style={styles.warnBox}>
             <Text style={styles.warnText}>{syncError}</Text>
+          </View>
+        ) : null}
+
+        {availableUpdate ? (
+          <View style={styles.updateBox}>
+            <Text style={styles.updateTitle}>New app version available</Text>
+            <Text style={styles.updateText}>
+              EV Care v{availableUpdate.version} (build{" "}
+              {availableUpdate.version_code}) is ready to install.
+            </Text>
+            <Pressable
+              style={styles.updateBtn}
+              onPress={() => void Linking.openURL(getDownloadPageUrl())}
+            >
+              <Text style={styles.updateBtnText}>Download update</Text>
+            </Pressable>
           </View>
         ) : null}
 
@@ -2489,6 +2548,25 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   warnText: { fontSize: 12.5, color: "#92400e" },
+  updateBox: {
+    backgroundColor: "#eff6ff",
+    borderWidth: 1,
+    borderColor: "#bfdbfe",
+    borderRadius: 9,
+    padding: 12,
+    gap: 6,
+  },
+  updateTitle: { fontSize: 13.5, fontWeight: "700", color: "#1e3a8a" },
+  updateText: { fontSize: 12.5, color: "#334155" },
+  updateBtn: {
+    alignSelf: "flex-start",
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 7,
+    backgroundColor: "#1d4ed8",
+    marginTop: 2,
+  },
+  updateBtnText: { fontSize: 12.5, fontWeight: "700", color: "#ffffff" },
   okBox: {
     backgroundColor: "#ecfdf5",
     borderWidth: 1,

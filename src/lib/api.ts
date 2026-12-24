@@ -27,21 +27,38 @@ const getExpoDevHost = (): string | null => {
   return host || null;
 };
 
+const isLoopbackHost = (host: string | null | undefined) =>
+  !host || host === "localhost" || host === "127.0.0.1";
+
+const isLoopbackUrl = (url: string) =>
+  /^https?:\/\/(localhost|127\.0\.0\.1)(?::\d+)?(?:\/|$)/i.test(url);
+
 export const resolveApiBaseUrl = (): string => {
-  const configured = process.env.EXPO_PUBLIC_API_URL?.trim();
+  const configured = process.env.EXPO_PUBLIC_API_URL
+    ?.trim()
+    .replace(/\/+$/, "");
+  const expoHost = getExpoDevHost();
+
   if (configured) {
-    return configured.replace(/\/+$/, "");
+    if (Platform.OS !== "web" && isLoopbackUrl(configured)) {
+      if (!isLoopbackHost(expoHost)) {
+        return `http://${expoHost}:${DEFAULT_API_PORT}`;
+      }
+      if (Platform.OS === "android") {
+        return `http://10.0.2.2:${DEFAULT_API_PORT}`;
+      }
+    }
+    return configured;
   }
 
   if (Platform.OS === "web" && typeof window !== "undefined") {
     const { hostname, protocol } = window.location;
-    if (hostname && hostname !== "localhost" && hostname !== "127.0.0.1") {
+    if (!isLoopbackHost(hostname)) {
       return `${protocol}//${hostname}:${DEFAULT_API_PORT}`;
     }
   }
 
-  const expoHost = getExpoDevHost();
-  if (expoHost && expoHost !== "localhost" && expoHost !== "127.0.0.1") {
+  if (!isLoopbackHost(expoHost)) {
     return `http://${expoHost}:${DEFAULT_API_PORT}`;
   }
 
@@ -53,6 +70,60 @@ export const resolveApiBaseUrl = (): string => {
 };
 
 export const API_BASE_URL = resolveApiBaseUrl();
+
+export interface AndroidReleaseBuild {
+  id: string;
+  status: string;
+  status_label: string;
+  version: string | null;
+  version_code: number | null;
+  commit: string | null;
+  commit_message: string | null;
+  created_at: string | null;
+  completed_at: string | null;
+  expires_at: string | null;
+  download_url: string | null;
+  download_source: "github" | "expo" | null;
+  build_url: string | null;
+  error_message: string | null;
+}
+
+export interface AndroidReleaseInfo {
+  app: {
+    name: string;
+    package: string;
+    platform: "android";
+    project_id: string;
+  };
+  state: "ready" | "building" | "no_release" | "unavailable";
+  message: string | null;
+  latest_build: AndroidReleaseBuild | null;
+  release: AndroidReleaseBuild | null;
+  update_in_progress: boolean;
+  checked_at: string;
+}
+
+export async function fetchAndroidRelease(): Promise<AndroidReleaseInfo> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}/app/android/latest`, {
+      headers: { Accept: "application/json" },
+    });
+  } catch {
+    throw new ApiError(
+      `Cannot reach the server at ${API_BASE_URL}. Check your connection and API URL.`,
+      0
+    );
+  }
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new ApiError(
+      readErrorDetail(data, `Request failed (${response.status})`),
+      response.status
+    );
+  }
+  return data as AndroidReleaseInfo;
+}
 
 export type UserRole = RoleKey;
 

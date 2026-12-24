@@ -1,7 +1,7 @@
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import { colors, radius } from "@/lib/theme";
 import {
-  APK_DOWNLOAD_URL,
+  getDownloadPageUrl,
   IS_STAFF_PORTAL,
   STAFF_PORTAL_URL,
 } from "@/lib/variant";
@@ -46,19 +46,14 @@ export default function PlatformGate({
         ) : null}
         <Text style={styles.description}>{description}</Text>
 
-        {isOwnerOnWeb &&
-          (APK_DOWNLOAD_URL ? (
-            <Pressable
-              style={styles.primaryBtn}
-              onPress={() => void Linking.openURL(APK_DOWNLOAD_URL)}
-            >
-              <Text style={styles.primaryBtnText}>Download Android App</Text>
-            </Pressable>
-          ) : (
-            <Text style={styles.note}>
-              The Android download link will be available soon.
-            </Text>
-          ))}
+        {isOwnerOnWeb ? (
+          <Pressable
+            style={styles.primaryBtn}
+            onPress={() => void Linking.openURL(getDownloadPageUrl())}
+          >
+            <Text style={styles.primaryBtnText}>Download Android App</Text>
+          </Pressable>
+        ) : null}
 
         {isStaffOnApp ? (
           <Pressable
@@ -125,11 +120,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 21,
     color: colors.muted,
-  },
-  note: {
-    fontSize: 12.5,
-    lineHeight: 18,
-    color: colors.subtle,
   },
   primaryBtn: {
     height: 44,

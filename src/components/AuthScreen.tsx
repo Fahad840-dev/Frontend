@@ -23,7 +23,7 @@ import {
 } from "@/lib/auth";
 import type { PendingSignupProfile, UserRole } from "@/lib/api";
 import { ROLE_META, SELF_SIGNUP_STAFF_ROLES } from "@/lib/roles";
-import { APK_DOWNLOAD_URL, IS_STAFF_PORTAL } from "@/lib/variant";
+import { getDownloadPageUrl, IS_STAFF_PORTAL } from "@/lib/variant";
 import {
   BoltIcon,
   EyeIcon,
@@ -344,15 +344,13 @@ export default function AuthScreen({ onPendingSignup }: AuthScreenProps) {
                   <Text style={styles.portalCalloutText}>
                     Are you an EV owner? Use the EV Care Android app.
                   </Text>
-                  {APK_DOWNLOAD_URL ? (
-                    <Pressable
-                      onPress={() => void Linking.openURL(APK_DOWNLOAD_URL)}
-                    >
-                      <Text style={styles.portalCalloutLink}>
-                        Download Android App
-                      </Text>
-                    </Pressable>
-                  ) : null}
+                  <Pressable
+                    onPress={() => void Linking.openURL(getDownloadPageUrl())}
+                  >
+                    <Text style={styles.portalCalloutLink}>
+                      Download Android App & View Updates
+                    </Text>
+                  </Pressable>
                 </View>
               )}
 
