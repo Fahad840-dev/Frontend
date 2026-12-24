@@ -40,7 +40,7 @@ function StaffHomeRedirect({ role }: { role: string }) {
 
 export default function IndexScreen() {
   const pendingSignupRef = useRef<PendingSignupProfile | null>(null);
-  const { ready: initializing, user } = useAuth();
+  const { ready, user } = useAuth();
   const [profile, setProfile] = useState<ServerProfile | null>(null);
   const [syncError, setSyncError] = useState("");
 
@@ -106,7 +106,7 @@ export default function IndexScreen() {
   );
 
   useEffect(() => {
-    if (!initializing) {
+    if (ready) {
       if (user) {
         const pending = pendingSignupRef.current;
         pendingSignupRef.current = null;
@@ -119,7 +119,7 @@ export default function IndexScreen() {
         setSyncError("");
       }
     }
-  }, [initializing, user, syncProfileWithServer]);
+  }, [ready, user, syncProfileWithServer]);
 
   const handleSignOut = async () => {
     try {
@@ -132,7 +132,7 @@ export default function IndexScreen() {
     }
   };
 
-  if (initializing) {
+  if (!ready) {
     return (
       <View style={styles.loading}>
         <ActivityIndicator size="large" color={colors.primary} />
