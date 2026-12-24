@@ -11,9 +11,8 @@ import {
 } from "react-native";
 import type { Href } from "expo-router";
 import { usePathname, useRouter } from "expo-router";
-import { signOut } from "firebase/auth";
+import { signOut } from "@/lib/auth";
 import type { ServerProfile } from "@/lib/api";
-import { auth } from "@/lib/firebase";
 import { getRoleMeta } from "@/lib/roles";
 import type { RoleKey } from "@/lib/roles";
 import { clearSessionProfile } from "@/lib/session";
@@ -73,7 +72,7 @@ export default function StaffShell({ profile, children }: StaffShellProps) {
     }
     setSigningOut(true);
     try {
-      await signOut(auth);
+      await signOut();
     } catch {
       // The local session is cleared even if the network sign-out fails.
     } finally {

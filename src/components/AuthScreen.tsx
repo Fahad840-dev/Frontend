@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+﻿import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -13,15 +13,14 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { FirebaseError } from "firebase/app";
 import {
-  createUserWithEmailAndPassword,
-  sendEmailVerification,
-  sendPasswordResetEmail,
-  signInWithEmailAndPassword,
-  updateProfile,
-} from "firebase/auth";
-import { auth } from "@/lib/firebase";
+  AuthError,
+  getAuthErrorMessage,
+  requestPasswordReset,
+  signInWithEmail,
+  signInWithGoogle,
+  signUpWithEmail,
+} from "@/lib/auth";
 import type { PendingSignupProfile, UserRole } from "@/lib/api";
 import { ROLE_META, SELF_SIGNUP_STAFF_ROLES } from "@/lib/roles";
 import { APK_DOWNLOAD_URL, IS_STAFF_PORTAL } from "@/lib/variant";
@@ -54,37 +53,6 @@ const isValidEmail = (value: string) =>
 const looksLikePhone = (value: string) =>
   /^[+\d][\d\s\-()]{6,}$/.test(value);
 
-const mapFirebaseError = (error: unknown, fallback: string): string => {
-  if (!(error instanceof FirebaseError)) {
-    return error instanceof Error ? error.message : fallback;
-  }
-
-  switch (error.code) {
-    case "auth/invalid-credential":
-    case "auth/wrong-password":
-    case "auth/user-not-found":
-      return "Invalid email or password. If you haven't registered yet, please register first.";
-    case "auth/invalid-email":
-      return "Please enter a valid email address.";
-    case "auth/email-already-in-use":
-      return "An account with this email already exists. Try signing in instead.";
-    case "auth/weak-password":
-      return `Password is too weak. Please use at least ${MIN_PASSWORD_LENGTH} characters.`;
-    case "auth/user-disabled":
-      return "This account has been disabled. Please contact support.";
-    case "auth/too-many-requests":
-      return "Too many attempts. Please wait a moment and try again.";
-    case "auth/network-request-failed":
-      return "Network error. Check your internet connection and try again.";
-    case "auth/operation-not-allowed":
-      return "This sign-in method isn't enabled yet in Firebase Console.";
-    case "auth/invalid-api-key":
-      return "Firebase API key is invalid. Check mobile/.env.local.";
-    default:
-      return `${fallback} (${error.code})`;
-  }
-};
-
 export default function AuthScreen({ onPendingSignup }: AuthScreenProps) {
   const [authView, setAuthView] = useState<"signin" | "register">("signin");
 
@@ -112,6 +80,28 @@ export default function AuthScreen({ onPendingSignup }: AuthScreenProps) {
   // Policy modal
   const [policyDoc, setPolicyDoc] = useState<"terms" | "privacy" | null>(null);
 
+  useEffect(() => {
+    if (Platform.OS !== "web" || typeof window === "undefined") {
+      return;
+    }
+    const params = new URLSearchParams(window.location.search);
+    if (!params.get("auth_error") && !params.get("error")) {
+      return;
+    }
+    setLoginNotice({
+      type: "error",
+      text: "Google sign-in was cancelled or could not be completed. Please try again.",
+    });
+    params.delete("auth_error");
+    params.delete("error");
+    const remaining = params.toString();
+    window.history.replaceState(
+      {},
+      "",
+      `${window.location.pathname}${remaining ? `?${remaining}` : ""}${window.location.hash}`
+    );
+  }, []);
+
   const switchToRegister = () => {
     const typed = loginIdentifier.trim();
     if (isValidEmail(typed) && !registerEmail.trim()) {
@@ -137,7 +127,7 @@ export default function AuthScreen({ onPendingSignup }: AuthScreenProps) {
     if (looksLikePhone(identifier) && !identifier.includes("@")) {
       setLoginNotice({
         type: "warning",
-        text: "Pakistani mobile sign-in isn't enabled yet in Firebase. Please sign in with your email address.",
+        text: "Pakistani mobile sign-in isn't available yet. Please sign in with your email address.",
       });
       return;
     }
@@ -155,16 +145,14 @@ export default function AuthScreen({ onPendingSignup }: AuthScreenProps) {
 
     setLoginBusy(true);
     try {
-      await signInWithEmailAndPassword(auth, identifier, loginPassword);
+      await signInWithEmail(identifier, loginPassword);
       setLoginPassword("");
     } catch (error) {
       const canOfferRegister =
-        error instanceof FirebaseError &&
-        (error.code === "auth/invalid-credential" ||
-          error.code === "auth/user-not-found");
+        error instanceof AuthError && error.code === "invalid_credentials";
       setLoginNotice({
         type: "error",
-        text: mapFirebaseError(error, "Sign in failed."),
+        text: getAuthErrorMessage(error, "Sign in failed."),
         action: canOfferRegister ? "register" : undefined,
       });
     } finally {
@@ -176,13 +164,11 @@ export default function AuthScreen({ onPendingSignup }: AuthScreenProps) {
     setLoginNotice(null);
     setLoginBusy(true);
     try {
-      // Use Firebase Google auth provider
-      const provider = new firebase.auth.GoogleAuthProvider();
-      await signInWithPopup(auth, provider);
+      await signInWithGoogle();
     } catch (error) {
       setLoginNotice({
         type: "error",
-        text: mapFirebaseError(error, "Google sign-in failed."),
+        text: getAuthErrorMessage(error, "Google sign-in failed."),
       });
     } finally {
       setLoginBusy(false);
@@ -202,7 +188,7 @@ export default function AuthScreen({ onPendingSignup }: AuthScreenProps) {
 
     setLoginBusy(true);
     try {
-      await sendPasswordResetEmail(auth, identifier);
+      await requestPasswordReset(identifier);
       setLoginNotice({
         type: "success",
         text: `Password reset link sent to ${identifier}. Check your inbox.`,
@@ -210,7 +196,7 @@ export default function AuthScreen({ onPendingSignup }: AuthScreenProps) {
     } catch (error) {
       setLoginNotice({
         type: "error",
-        text: mapFirebaseError(error, "Could not send password reset email."),
+        text: getAuthErrorMessage(error, "Could not send password reset email."),
       });
     } finally {
       setLoginBusy(false);
@@ -259,23 +245,13 @@ export default function AuthScreen({ onPendingSignup }: AuthScreenProps) {
         phone: trimmedPhone || undefined,
         role: IS_STAFF_PORTAL ? role : "ev_owner",
       });
-      const credential = await createUserWithEmailAndPassword(
-        auth,
-        trimmedEmail,
-        registerPassword
-      );
-      await updateProfile(credential.user, { displayName: trimmedName });
-      try {
-        await sendEmailVerification(credential.user);
-      } catch {
-        // The dashboard shows a resend option if the first email cannot be sent.
-      }
+      await signUpWithEmail(trimmedEmail, registerPassword, trimmedName);
       setRegisterPassword("");
     } catch (error) {
       onPendingSignup(null);
       setRegisterNotice({
         type: "error",
-        text: mapFirebaseError(error, "Registration failed."),
+        text: getAuthErrorMessage(error, "Registration failed."),
       });
     } finally {
       setRegisterBusy(false);
@@ -675,7 +651,7 @@ export default function AuthScreen({ onPendingSignup }: AuthScreenProps) {
             <Text style={styles.modalBody}>
               {policyDoc === "terms"
                 ? "EVCare connects EV owners and service centers for diagnostics, garage management, and emergency assistance. Full legal terms will be published before production launch."
-                : "EVCare uses Firebase Authentication to secure your account and only sends your verified ID token to the EVCare backend API. Full privacy documentation will be published before production launch."}
+                : "EVCare uses Neon Auth to secure your account and only sends your verified session token to the EVCare backend API. Full privacy documentation will be published before production launch."}
             </Text>
             <Pressable
               style={styles.btnPrimary}

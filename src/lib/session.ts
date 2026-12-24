@@ -1,8 +1,7 @@
 ﻿import { useCallback, useEffect, useState } from "react";
-import { onAuthStateChanged } from "firebase/auth";
 import { apiRequest } from "@/lib/api";
 import type { ServerProfile } from "@/lib/api";
-import { auth } from "@/lib/firebase";
+import { getAuthUser, subscribeAuth } from "@/lib/auth";
 import { EXPECTED_CLIENT } from "@/lib/variant";
 
 let cachedProfile: ServerProfile | null = null;
@@ -21,7 +20,7 @@ export async function fetchSessionProfile(
   if (!force && cachedProfile) {
     return cachedProfile;
   }
-  if (!auth.currentUser) {
+  if (!getAuthUser()) {
     throw new Error("Please sign in to continue.");
   }
   const profile = await apiRequest<ServerProfile>("/auth/sync", {
@@ -52,11 +51,11 @@ export function useSessionProfile() {
 
   useEffect(() => {
     let active = true;
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
+    const syncSession = () => {
       if (!active) {
         return;
       }
-      if (!user) {
+      if (!getAuthUser()) {
         setProfile(null);
         setLoading(false);
         return;
@@ -67,7 +66,9 @@ export function useSessionProfile() {
         return;
       }
       void load();
-    });
+    };
+    const unsubscribe = subscribeAuth(syncSession);
+    syncSession();
     return () => {
       active = false;
       unsubscribe();

@@ -8,11 +8,14 @@ import {
 } from "react-native";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
-import { onAuthStateChanged, signOut } from "firebase/auth";
-import type { User } from "firebase/auth";
-import { auth } from "@/lib/firebase";
 import { API_BASE_URL, formatRole } from "@/lib/api";
 import type { PendingSignupProfile, ServerProfile } from "@/lib/api";
+import {
+  getAuthToken,
+  signOut,
+  useAuth,
+} from "@/lib/auth";
+import type { AuthUser } from "@/lib/auth";
 import { getRoleHome, getRoleMeta } from "@/lib/roles";
 import { clearSessionProfile, setSessionProfile } from "@/lib/session";
 import { colors, radius } from "@/lib/theme";
@@ -37,26 +40,29 @@ function StaffHomeRedirect({ role }: { role: string }) {
 
 export default function IndexScreen() {
   const pendingSignupRef = useRef<PendingSignupProfile | null>(null);
-  const [initializing, setInitializing] = useState(true);
-  const [user, setUser] = useState<User | null>(null);
+  const { ready: initializing, user } = useAuth();
   const [profile, setProfile] = useState<ServerProfile | null>(null);
   const [syncError, setSyncError] = useState("");
 
   const syncProfileWithServer = useCallback(
-    async (firebaseUser: User, pending?: PendingSignupProfile | null) => {
+    async (authUser: AuthUser, pending?: PendingSignupProfile | null) => {
       setSyncError("");
       const body: Record<string, unknown> = { client: EXPECTED_CLIENT };
       if (pending) {
         body.full_name = pending.full_name;
         body.phone = pending.phone;
         body.role = pending.role;
-      } else if (firebaseUser.displayName) {
-        body.full_name = firebaseUser.displayName;
+      } else if (authUser.name) {
+        body.full_name = authUser.name;
       }
 
       for (let attempt = 0; attempt < 2; attempt++) {
         try {
-          const idToken = await firebaseUser.getIdToken();
+          const idToken = await getAuthToken();
+          if (!idToken) {
+            setSyncError("Please sign in again to continue.");
+            return;
+          }
           const response = await fetch(`${API_BASE_URL}/auth/sync`, {
             method: "POST",
             headers: {
@@ -100,34 +106,24 @@ export default function IndexScreen() {
   );
 
   useEffect(() => {
-    let active = true;
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      if (!active) return;
-      setUser(currentUser);
-      setInitializing(false);
-
-      if (currentUser) {
+    if (!initializing) {
+      if (user) {
         const pending = pendingSignupRef.current;
         pendingSignupRef.current = null;
         setProfile(null);
         setSyncError("");
-        void syncProfileWithServer(currentUser, pending);
+        void syncProfileWithServer(user, pending);
       } else {
         clearSessionProfile();
         setProfile(null);
         setSyncError("");
       }
-    });
-
-    return () => {
-      active = false;
-      unsubscribe();
-    };
-  }, [syncProfileWithServer]);
+    }
+  }, [initializing, user, syncProfileWithServer]);
 
   const handleSignOut = async () => {
     try {
-      await signOut(auth);
+      await signOut();
       clearSessionProfile();
       setProfile(null);
       setSyncError("");
@@ -215,7 +211,7 @@ export default function IndexScreen() {
 
   const displayName =
     profile.full_name ||
-    user.displayName ||
+    user.name ||
     user.email?.split("@")[0] ||
     "EVCare User";
 
@@ -228,9 +224,8 @@ export default function IndexScreen() {
         role: profile.role || "ev_owner",
         roleLabel: formatRole(profile.role || "ev_owner"),
         phone: profile.phone,
-        emailVerified: user.emailVerified,
       }}
-      getIdToken={() => user.getIdToken()}
+      getIdToken={async () => (await getAuthToken()) ?? ""}
       syncError={syncError}
       onSignOut={() => void handleSignOut()}
     />

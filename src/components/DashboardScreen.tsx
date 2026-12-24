@@ -14,8 +14,6 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import * as Clipboard from "expo-clipboard";
-import { sendEmailVerification } from "firebase/auth";
-import { auth } from "@/lib/firebase";
 import * as Location from "expo-location";
 import type { LocationSubscription } from "expo-location";
 import {
@@ -134,8 +132,6 @@ export default function DashboardScreen({
 }: DashboardScreenProps) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<NavTab>("dashboard");
-  const [verifyBusy, setVerifyBusy] = useState(false);
-  const [verifyNotice, setVerifyNotice] = useState("");
   const [lang, setLang] = useState<Lang>("en");
 
   const [savedVehicles, setSavedVehicles] = useState<EVVehicle[]>([]);
@@ -1241,35 +1237,6 @@ export default function DashboardScreen({
         {syncError ? (
           <View style={styles.warnBox}>
             <Text style={styles.warnText}>{syncError}</Text>
-          </View>
-        ) : null}
-
-        {user.emailVerified === false ? (
-          <View style={styles.warnBox}>
-            <Text style={styles.warnText}>
-              {verifyNotice ||
-                "Please verify your email address. Check your inbox for the verification link."}
-            </Text>
-            <Pressable
-              style={styles.smallBtn}
-              disabled={verifyBusy}
-              onPress={async () => {
-                if (!auth.currentUser) return;
-                setVerifyBusy(true);
-                try {
-                  await sendEmailVerification(auth.currentUser);
-                  setVerifyNotice("Verification email sent. Please check your inbox.");
-                } catch {
-                  setVerifyNotice("Could not send verification email. Please try again later.");
-                } finally {
-                  setVerifyBusy(false);
-                }
-              }}
-            >
-              <Text style={styles.smallBtnText}>
-                {verifyBusy ? "Sending..." : "Resend verification email"}
-              </Text>
-            </Pressable>
           </View>
         ) : null}
 

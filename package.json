@@ -3,6 +3,7 @@
   "version": "1.0.1",
   "main": "expo-router/entry",
   "dependencies": {
+    "@neon/auth": "^0.9.0",
     "@react-native-async-storage/async-storage": "2.2.0",
     "expo": "~58.1.0",
     "expo-clipboard": "~58.0.4",
@@ -12,7 +13,7 @@
     "expo-router": "~58.1.1",
     "expo-splash-screen": "~58.0.15",
     "expo-status-bar": "~58.0.5",
-    "firebase": "^13.5.1",
+    "expo-web-browser": "~58.1.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.2",

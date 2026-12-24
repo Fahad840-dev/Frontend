@@ -5,17 +5,17 @@ Expo Router app for EV Care (owners, mechanics, and partner garages) running on 
 - Live web app (Vercel): https://evcare-web.vercel.app
 - Backend API (Vercel FastAPI): https://evcare-api.vercel.app
 - Database: Neon PostgreSQL
-- Firebase authorized domain: `https://evcare-web.vercel.app`
+- Auth: Neon Auth (Managed Better Auth); trusted web origin `https://evcare-web.vercel.app`
 
 ## Prerequisites
 
 - Node.js 20+ and npm
 - Backend running locally at `http://localhost:8000` for local development (see [`../Backend/README.md`](../Backend/README.md))
-- A Firebase project with **Email/Password** sign-in enabled
+- A Neon project with Neon Auth enabled (Email/Password and Google providers)
 
 ## 1. Configure environment
 
-Copy `.env.example` to `.env` and fill in your Firebase Web app values:
+Copy `.env.example` to `.env` and fill in your Neon Auth values:
 
 ```bash
 cp .env.example .env
@@ -23,10 +23,8 @@ cp .env.example .env
 
 | Variable | Required | Description |
 | --- | --- | --- |
-| `EXPO_PUBLIC_FIREBASE_API_KEY` | yes | Firebase Web API key |
-| `EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN` | yes | `<project-id>.firebaseapp.com` |
-| `EXPO_PUBLIC_FIREBASE_PROJECT_ID` | yes | Firebase project ID |
-| `EXPO_PUBLIC_FIREBASE_APP_ID` | yes | Firebase Web app ID |
+| `EXPO_PUBLIC_NEON_AUTH_URL` | yes | Neon Auth base URL for the branch/database, ending in `/auth` |
+| `EXPO_PUBLIC_AUTH_WEB_ORIGIN` | no | Public web origin used for the Google-to-app sign-in bridge; defaults to `https://evcare-web.vercel.app` |
 | `EXPO_PUBLIC_API_URL` | production | Backend base URL. Leave unset locally to auto-detect. |
 
 Local auto-detection (`src/lib/api.ts`): web uses `http://localhost:8000`, Android emulator uses `http://10.0.2.2:8000`, and Expo Go on a phone uses `http://<PC-LAN-IP>:8000`. For production, set `EXPO_PUBLIC_API_URL=https://evcare-api.vercel.app`.
@@ -55,6 +53,8 @@ npm run build:web   # static export to dist/
 src/
   app/                  # Expo Router routes
     index.tsx           # Auth gate + dashboard
+    auth/native.tsx     # web sign-in bridge for the Android app (Google -> evcare:// deep link)
+    reset-password.tsx  # password reset form for Neon Auth email links
     request-mechanic.js # owner requests a mechanic
     tracking.js         # owner tracks mechanic request
     mechanic-requests.js# mechanic job list
@@ -63,7 +63,7 @@ src/
     partner-garage.js   # partner registers garage
   components/           # AuthScreen, DashboardScreen, RequestCard, icons, widgets
   screens/              # owner/, mechanic/, partner/ screens
-  lib/                  # firebase.ts, api.ts, session.ts
+  lib/                  # auth.ts, neonWeb.ts, api.ts, session.ts
   services/             # API wrapper functions
 ```
 
@@ -84,6 +84,6 @@ npm run build:web
 vercel --prod --yes
 ```
 
-Set these Vercel Production environment variables before building: `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_FIREBASE_API_KEY`, `EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN`, `EXPO_PUBLIC_FIREBASE_PROJECT_ID`, `EXPO_PUBLIC_FIREBASE_APP_ID`.
+Set these Vercel Production environment variables before building: `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_NEON_AUTH_URL` (and optionally `EXPO_PUBLIC_AUTH_WEB_ORIGIN`). Set the same Neon Auth variables in the EAS `production` environment for the Android APK.
 
-After deploying to a new domain, add it to Firebase Authentication -> Settings -> Authorized domains and to the backend `CORS_ORIGINS`, then redeploy the backend.
+After deploying to a new domain, add it to the backend `CORS_ORIGINS` and to the Neon Auth trusted origins (and as the Google OAuth callback origin `{NEON_AUTH_BASE_URL}/callback/google` when using your own Google client), then redeploy the backend.

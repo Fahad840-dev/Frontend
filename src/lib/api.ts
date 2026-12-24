@@ -1,7 +1,7 @@
 import Constants from "expo-constants";
 import { Platform } from "react-native";
 import type { ImageSourcePropType } from "react-native";
-import { auth } from "@/lib/firebase";
+import { getAuthToken } from "@/lib/auth";
 import { getRoleMeta } from "@/lib/roles";
 import type { RoleKey } from "@/lib/roles";
 
@@ -435,18 +435,6 @@ export class ApiError extends Error {
     this.status = status;
   }
 }
-
-const getAuthToken = async (): Promise<string | null> => {
-  try {
-    const currentUser = auth.currentUser;
-    if (currentUser) {
-      return await currentUser.getIdToken();
-    }
-  } catch {
-    // Let the backend respond with 401 when a token cannot be obtained.
-  }
-  return null;
-};
 
 const readErrorDetail = (data: unknown, fallback: string): string => {
   if (typeof data === "string" && data.trim()) {
