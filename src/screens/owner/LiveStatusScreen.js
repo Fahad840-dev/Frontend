@@ -176,16 +176,16 @@ const LiveStatusScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#f0f0f0',
     padding: 16,
   },
   heading: {
     fontSize: 25,
     fontWeight: 'bold',
-    color: '#0F172A',
+    color: '#1e1e1e',
   },
   subtitle: {
-    color: '#64748B',
+    color: '#5f5f5f',
     marginTop: 6,
     marginBottom: 20,
   },
@@ -199,15 +199,15 @@ const styles = StyleSheet.create({
   vehicle: {
     fontSize: 19,
     fontWeight: 'bold',
-    color: '#0F172A',
+    color: '#1e1e1e',
     marginBottom: 8,
   },
   problem: {
-    color: '#475569',
+    color: '#404040',
     marginBottom: 12,
   },
   mechanic: {
-    color: '#334155',
+    color: '#404040',
     marginBottom: 15,
   },
   statusRow: {
@@ -218,11 +218,11 @@ const styles = StyleSheet.create({
   },
   label: {
     fontWeight: 'bold',
-    color: '#334155',
+    color: '#404040',
   },
   timeline: {
     borderLeftWidth: 2,
-    borderColor: '#CBD5E1',
+    borderColor: '#aaaaaa',
     marginLeft: 8,
     paddingLeft: 18,
   },
@@ -236,14 +236,14 @@ const styles = StyleSheet.create({
     width: 13,
     height: 13,
     borderRadius: 7,
-    backgroundColor: '#CBD5E1',
+    backgroundColor: '#aaaaaa',
     marginLeft: -26,
   },
   activeDot: {
     backgroundColor: '#16A34A',
   },
   stageText: {
-    color: '#94A3B8',
+    color: '#aaaaaa',
   },
   activeText: {
     color: '#16A34A',
@@ -268,19 +268,19 @@ const styles = StyleSheet.create({
   empty: {
     textAlign: 'center',
     marginTop: 50,
-    color: '#64748B',
+    color: '#5f5f5f',
   },
   secondaryButton: {
     padding: 14,
     borderRadius: 10,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: '#aaaaaa',
     backgroundColor: '#FFFFFF',
     marginTop: 8,
   },
   secondaryButtonText: {
-    color: '#334155',
+    color: '#404040',
     fontWeight: '600',
   },
   center: {
@@ -289,7 +289,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     padding: 24,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#f0f0f0',
   },
 });
 

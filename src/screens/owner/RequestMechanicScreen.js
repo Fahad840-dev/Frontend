@@ -200,7 +200,7 @@ const RequestMechanicScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#f0f0f0',
   },
   content: {
     padding: 20,
@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
   },
   center: {
     flex: 1,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#f0f0f0',
     justifyContent: 'center',
     alignItems: 'center',
     padding: 24,
@@ -217,18 +217,18 @@ const styles = StyleSheet.create({
   heading: {
     fontSize: 25,
     fontWeight: 'bold',
-    color: '#0F172A',
+    color: '#1e1e1e',
     marginTop: 15,
   },
   subtitle: {
-    color: '#64748B',
+    color: '#5f5f5f',
     marginTop: 8,
     marginBottom: 22,
   },
   label: {
     fontSize: 15,
     fontWeight: 'bold',
-    color: '#334155',
+    color: '#404040',
     marginBottom: 8,
   },
   inlineLoader: {
@@ -243,21 +243,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: '#aaaaaa',
     borderRadius: 10,
     padding: 13,
     gap: 12,
   },
   mechanicRowSelected: {
     borderColor: '#16A34A',
-    backgroundColor: '#F0FDF4',
+    backgroundColor: '#f2f8ff',
   },
   radio: {
     width: 18,
     height: 18,
     borderRadius: 9,
     borderWidth: 2,
-    borderColor: '#94A3B8',
+    borderColor: '#aaaaaa',
   },
   radioSelected: {
     borderColor: '#16A34A',
@@ -269,17 +269,17 @@ const styles = StyleSheet.create({
   mechanicName: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#0F172A',
+    color: '#1e1e1e',
   },
   mechanicPhone: {
     marginTop: 2,
-    color: '#64748B',
+    color: '#5f5f5f',
     fontSize: 13,
   },
   input: {
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: '#aaaaaa',
     borderRadius: 10,
     padding: 14,
     marginBottom: 20,
@@ -320,11 +320,11 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: '#aaaaaa',
     backgroundColor: '#FFFFFF',
   },
   secondaryButtonText: {
-    color: '#334155',
+    color: '#404040',
     fontWeight: '600',
   },
 });
