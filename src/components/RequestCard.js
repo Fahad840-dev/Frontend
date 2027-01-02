@@ -91,19 +91,19 @@ const styles = StyleSheet.create({
   vehicle: {
     fontSize: 17,
     fontWeight: 'bold',
-    color: '#111827',
+    color: '#1e1e1e',
   },
   owner: {
-    color: '#475569',
+    color: '#404040',
     marginBottom: 8,
   },
   problem: {
-    color: '#334155',
+    color: '#404040',
     fontSize: 14,
     marginBottom: 12,
   },
   id: {
-    color: '#94A3B8',
+    color: '#aaaaaa',
     fontSize: 12,
   },
   buttons: {

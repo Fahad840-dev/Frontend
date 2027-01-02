@@ -108,7 +108,7 @@ const PartnerMatchingScreen = () => {
   if (profileLoading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#087F5B" />
+        <ActivityIndicator size="large" color="#005bb5" />
         <Text>Loading your profile...</Text>
       </View>
     );
@@ -153,7 +153,7 @@ const PartnerMatchingScreen = () => {
         <Text style={styles.label}>Your Service Requests</Text>
 
         {issuesLoading ? (
-          <ActivityIndicator color="#087F5B" style={styles.inlineLoader} />
+          <ActivityIndicator color="#005bb5" style={styles.inlineLoader} />
         ) : issuesError ? (
           <Text style={styles.errorText}>{issuesError}</Text>
         ) : issues.length === 0 ? (
@@ -239,7 +239,7 @@ const PartnerMatchingScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F3F7F6',
+    backgroundColor: '#f7f7f7',
   },
   content: {
     padding: 18,
@@ -247,7 +247,7 @@ const styles = StyleSheet.create({
   },
   center: {
     flex: 1,
-    backgroundColor: '#F3F7F6',
+    backgroundColor: '#f7f7f7',
     justifyContent: 'center',
     alignItems: 'center',
     padding: 24,
@@ -256,11 +256,11 @@ const styles = StyleSheet.create({
   heading: {
     fontSize: 25,
     fontWeight: 'bold',
-    color: '#12372A',
+    color: '#1e1e1e',
     marginTop: 10,
   },
   subtitle: {
-    color: '#718078',
+    color: '#767676',
     marginTop: 6,
     marginBottom: 18,
   },
@@ -274,7 +274,7 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#294638',
+    color: '#404040',
     marginBottom: 10,
   },
   inlineLoader: {
@@ -289,59 +289,59 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     borderWidth: 1,
-    borderColor: '#DCE6E0',
+    borderColor: '#dcdcdc',
     borderRadius: 9,
     padding: 11,
   },
   issueRowSelected: {
-    borderColor: '#087F5B',
-    backgroundColor: '#F0FAF6',
+    borderColor: '#005bb5',
+    backgroundColor: '#f2f8ff',
   },
   radio: {
     width: 16,
     height: 16,
     borderRadius: 8,
     borderWidth: 2,
-    borderColor: '#94A3B8',
+    borderColor: '#aaaaaa',
   },
   radioSelected: {
-    borderColor: '#087F5B',
-    backgroundColor: '#087F5B',
+    borderColor: '#005bb5',
+    backgroundColor: '#005bb5',
   },
   issueInfo: {
     flex: 1,
   },
   issueTitle: {
     fontWeight: '600',
-    color: '#173D2D',
+    color: '#1e1e1e',
   },
   issueMeta: {
     marginTop: 2,
-    color: '#718078',
+    color: '#767676',
     fontSize: 12,
   },
   searchButton: {
-    backgroundColor: '#087F5B',
+    backgroundColor: '#005bb5',
     padding: 14,
     borderRadius: 9,
     alignItems: 'center',
   },
   disabledButton: {
-    backgroundColor: '#718078',
+    backgroundColor: '#767676',
   },
   buttonText: {
     color: '#FFFFFF',
     fontWeight: 'bold',
   },
   message: {
-    color: '#087F5B',
+    color: '#005bb5',
     fontWeight: '600',
     marginBottom: 12,
   },
   sectionTitle: {
     fontSize: 19,
     fontWeight: 'bold',
-    color: '#12372A',
+    color: '#1e1e1e',
     marginBottom: 12,
   },
   card: {
@@ -359,13 +359,13 @@ const styles = StyleSheet.create({
     width: 46,
     height: 46,
     borderRadius: 23,
-    backgroundColor: '#DDF3E8',
+    backgroundColor: '#e6f2ff',
     justifyContent: 'center',
     alignItems: 'center',
   },
   avatarText: {
     fontSize: 20,
-    color: '#087F5B',
+    color: '#005bb5',
     fontWeight: 'bold',
   },
   partnerDetails: {
@@ -375,34 +375,34 @@ const styles = StyleSheet.create({
   partnerName: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#173D2D',
+    color: '#1e1e1e',
   },
   location: {
-    color: '#718078',
+    color: '#767676',
     marginTop: 4,
   },
   scoreBox: {
-    backgroundColor: '#E4F5EC',
+    backgroundColor: '#e6f2ff',
     padding: 9,
     borderRadius: 9,
     alignItems: 'center',
   },
   score: {
-    color: '#087F5B',
+    color: '#005bb5',
     fontWeight: 'bold',
     fontSize: 17,
   },
   scoreLabel: {
-    color: '#668477',
+    color: '#5f5f5f',
     fontSize: 11,
   },
   divider: {
     height: 1,
-    backgroundColor: '#E9EFEB',
+    backgroundColor: '#e5e5e5',
     marginVertical: 13,
   },
   info: {
-    color: '#5C6B62',
+    color: '#5f5f5f',
     marginBottom: 8,
   },
   errorBox: {
@@ -419,7 +419,7 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     textAlign: 'center',
-    color: '#87938C',
+    color: '#aaaaaa',
     marginVertical: 12,
   },
   secondaryButton: {
@@ -427,12 +427,12 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: '#aaaaaa',
     backgroundColor: '#FFFFFF',
     marginTop: 8,
   },
   secondaryButtonText: {
-    color: '#334155',
+    color: '#404040',
     fontWeight: '600',
   },
 });

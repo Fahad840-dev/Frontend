@@ -263,19 +263,19 @@ export default function AuthScreen({ onPendingSignup }: AuthScreenProps) {
       notice.type === "error"
         ? "#fef2f2"
         : notice.type === "success"
-          ? "#ecfdf5"
+          ? "#eef6ff"
           : "#fffbeb";
     const border =
       notice.type === "error"
         ? "#fecaca"
         : notice.type === "success"
-          ? "#a7f3d0"
+          ? "#b3d7ff"
           : "#fde68a";
     const color =
       notice.type === "error"
         ? "#b91c1c"
         : notice.type === "success"
-          ? "#065f46"
+          ? "#0052a3"
           : "#92400e";
 
     return (
@@ -361,7 +361,7 @@ export default function AuthScreen({ onPendingSignup }: AuthScreenProps) {
                   <TextInput
                     style={styles.input}
                     placeholder="e.g., +92 300 1234567 or email@domain.com"
-                    placeholderTextColor="#9aa7b0"
+                    placeholderTextColor="#aaaaaa"
                     value={loginIdentifier}
                     onChangeText={setLoginIdentifier}
                     autoCapitalize="none"
@@ -378,7 +378,7 @@ export default function AuthScreen({ onPendingSignup }: AuthScreenProps) {
                   <TextInput
                     style={styles.input}
                     placeholder="Enter your password"
-                    placeholderTextColor="#9aa7b0"
+                    placeholderTextColor="#aaaaaa"
                     value={loginPassword}
                     onChangeText={setLoginPassword}
                     secureTextEntry={!showLoginPassword}
@@ -517,7 +517,7 @@ export default function AuthScreen({ onPendingSignup }: AuthScreenProps) {
                   <TextInput
                     style={styles.input}
                     placeholder="Enter your full name"
-                    placeholderTextColor="#9aa7b0"
+                    placeholderTextColor="#aaaaaa"
                     value={fullName}
                     onChangeText={setFullName}
                   />
@@ -531,7 +531,7 @@ export default function AuthScreen({ onPendingSignup }: AuthScreenProps) {
                   <TextInput
                     style={styles.input}
                     placeholder="you@domain.com"
-                    placeholderTextColor="#9aa7b0"
+                    placeholderTextColor="#aaaaaa"
                     value={registerEmail}
                     onChangeText={setRegisterEmail}
                     autoCapitalize="none"
@@ -550,7 +550,7 @@ export default function AuthScreen({ onPendingSignup }: AuthScreenProps) {
                   <TextInput
                     style={styles.input}
                     placeholder="+92 3XX XXXXXXX"
-                    placeholderTextColor="#9aa7b0"
+                    placeholderTextColor="#aaaaaa"
                     value={phone}
                     onChangeText={setPhone}
                     keyboardType="phone-pad"
@@ -565,7 +565,7 @@ export default function AuthScreen({ onPendingSignup }: AuthScreenProps) {
                   <TextInput
                     style={styles.input}
                     placeholder={`Create secure password (min. ${MIN_PASSWORD_LENGTH} chars)`}
-                    placeholderTextColor="#9aa7b0"
+                    placeholderTextColor="#aaaaaa"
                     value={registerPassword}
                     onChangeText={setRegisterPassword}
                     secureTextEntry={!showRegisterPassword}
@@ -667,7 +667,7 @@ export default function AuthScreen({ onPendingSignup }: AuthScreenProps) {
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: "#f3faf7",
+    backgroundColor: "#f7f7f7",
   },
   flex: { flex: 1 },
   scroll: {
@@ -689,24 +689,24 @@ const styles = StyleSheet.create({
     fontSize: 28,
     fontWeight: "800",
     letterSpacing: -0.6,
-    color: "#0f172a",
+    color: "#1e1e1e",
   },
   brandTag: {
     marginTop: 6,
     fontSize: 10,
     fontWeight: "700",
     letterSpacing: 1.5,
-    color: "#7c8c94",
+    color: "#767676",
     textAlign: "center",
   },
   card: {
     backgroundColor: "#ffffff",
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: "#e6efec",
+    borderColor: "#e5e5e5",
     padding: 24,
     gap: 14,
-    shadowColor: "#0f172a",
+    shadowColor: "#1e1e1e",
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.08,
     shadowRadius: 24,
@@ -720,14 +720,14 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   badge: {
-    backgroundColor: "#dff7ee",
+    backgroundColor: "#e6f2ff",
     paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 999,
     marginBottom: 10,
   },
   badgeText: {
-    color: "#047857",
+    color: "#0052a3",
     fontSize: 10,
     fontWeight: "800",
     letterSpacing: 1,
@@ -735,14 +735,14 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 22,
     fontWeight: "800",
-    color: "#0f172a",
+    color: "#1e1e1e",
     textAlign: "center",
   },
   subtitle: {
     marginTop: 6,
     fontSize: 13,
     lineHeight: 19,
-    color: "#5b6b73",
+    color: "#5f5f5f",
     textAlign: "center",
   },
   roleGrid: {
@@ -758,7 +758,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: 9,
     borderWidth: 1,
-    borderColor: "#dfe8e5",
+    borderColor: "#dcdcdc",
     backgroundColor: "#ffffff",
     alignItems: "center",
     justifyContent: "center",
@@ -766,12 +766,12 @@ const styles = StyleSheet.create({
   roleOptionText: {
     fontSize: 12.5,
     fontWeight: "600",
-    color: "#334155",
+    color: "#404040",
     textAlign: "center",
   },
   roleBtnActive: {
-    backgroundColor: "#00c389",
-    borderColor: "#00c389",
+    backgroundColor: "#007fff",
+    borderColor: "#007fff",
   },
   roleBtnTextActive: {
     color: "#ffffff",
@@ -782,21 +782,21 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 6,
-    backgroundColor: "#f0fdf8",
+    backgroundColor: "#f2f8ff",
     borderWidth: 1,
-    borderColor: "#d3f3e6",
+    borderColor: "#d9ecff",
     borderRadius: 9,
     paddingVertical: 8,
     paddingHorizontal: 10,
   },
   portalCalloutText: {
     fontSize: 12.5,
-    color: "#334155",
+    color: "#404040",
   },
   portalCalloutLink: {
     fontSize: 12.5,
     fontWeight: "700",
-    color: "#047857",
+    color: "#0052a3",
   },
   field: {
     gap: 6,
@@ -809,11 +809,11 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 12.5,
     fontWeight: "600",
-    color: "#334155",
+    color: "#404040",
   },
   labelHint: {
     fontSize: 11,
-    color: "#7c8c94",
+    color: "#767676",
     fontWeight: "500",
   },
   inputWrap: {
@@ -822,7 +822,7 @@ const styles = StyleSheet.create({
     gap: 10,
     height: 44,
     borderWidth: 1,
-    borderColor: "#dfe8e5",
+    borderColor: "#dcdcdc",
     borderRadius: 9,
     paddingHorizontal: 12,
     backgroundColor: "#ffffff",
@@ -830,7 +830,7 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     fontSize: 14,
-    color: "#0f172a",
+    color: "#1e1e1e",
     paddingVertical: 0,
   },
   rowBetween: {
@@ -853,14 +853,14 @@ const styles = StyleSheet.create({
     height: 17,
     borderRadius: 4,
     borderWidth: 1.5,
-    borderColor: "#cbd5e1",
+    borderColor: "#aaaaaa",
     alignItems: "center",
     justifyContent: "center",
     marginTop: 1,
   },
   checkboxChecked: {
-    backgroundColor: "#00c389",
-    borderColor: "#00c389",
+    backgroundColor: "#007fff",
+    borderColor: "#007fff",
   },
   checkmark: {
     color: "#ffffff",
@@ -872,17 +872,17 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     fontSize: 12.5,
     lineHeight: 18,
-    color: "#5b6b73",
+    color: "#5f5f5f",
   },
   linkBlue: {
-    color: "#1d74c6",
+    color: "#007fff",
     fontSize: 12.5,
     fontWeight: "600",
   },
   btnPrimary: {
     height: 45,
     borderRadius: 9,
-    backgroundColor: "#00c389",
+    backgroundColor: "#007fff",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -895,13 +895,13 @@ const styles = StyleSheet.create({
     height: 43,
     borderRadius: 9,
     borderWidth: 1.5,
-    borderColor: "#00c389",
-    backgroundColor: "#f0fdf8",
+    borderColor: "#007fff",
+    backgroundColor: "#f2f8ff",
     alignItems: "center",
     justifyContent: "center",
   },
   btnRegisterOutlineText: {
-    color: "#047857",
+    color: "#0052a3",
     fontSize: 14,
     fontWeight: "700",
   },
@@ -909,7 +909,7 @@ const styles = StyleSheet.create({
     height: 43,
     borderRadius: 9,
     borderWidth: 1,
-    borderColor: "#dfe8e5",
+    borderColor: "#dcdcdc",
     backgroundColor: "#ffffff",
     flexDirection: "row",
     alignItems: "center",
@@ -917,7 +917,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   btnGoogleText: {
-    color: "#1e293b",
+    color: "#1e1e1e",
     fontSize: 14,
     fontWeight: "600",
   },
@@ -929,11 +929,11 @@ const styles = StyleSheet.create({
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: "#e9f0ee",
+    backgroundColor: "#e5e5e5",
   },
   dividerText: {
     fontSize: 12,
-    color: "#7c8c94",
+    color: "#767676",
   },
   alert: {
     borderWidth: 1,
@@ -964,19 +964,19 @@ const styles = StyleSheet.create({
   },
   footerText: {
     fontSize: 12.5,
-    color: "#7c8c94",
+    color: "#767676",
   },
   footerLink: {
     fontSize: 12.5,
     fontWeight: "700",
-    color: "#047857",
+    color: "#0052a3",
   },
   disabled: {
     opacity: 0.65,
   },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: "rgba(15,23,42,0.45)",
+    backgroundColor: "rgba(30, 30, 30,0.45)",
     justifyContent: "center",
     alignItems: "center",
     padding: 20,
@@ -992,12 +992,12 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 18,
     fontWeight: "800",
-    color: "#0f172a",
+    color: "#1e1e1e",
   },
   modalBody: {
     fontSize: 13.5,
     lineHeight: 20,
-    color: "#5b6b73",
+    color: "#5f5f5f",
   },
 });
 

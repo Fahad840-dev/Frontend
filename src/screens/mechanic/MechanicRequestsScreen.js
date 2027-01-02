@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
   empty: {
     textAlign: 'center',
     marginTop: 50,
-    color: '#64748B',
+    color: '#5f5f5f',
   },
   errorBox: {
     backgroundColor: '#FEF2F2',
@@ -206,12 +206,12 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: '#aaaaaa',
     backgroundColor: '#FFFFFF',
     marginTop: 8,
   },
   secondaryButtonText: {
-    color: '#334155',
+    color: '#404040',
     fontWeight: '600',
   },
 });

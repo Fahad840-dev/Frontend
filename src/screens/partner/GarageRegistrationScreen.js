@@ -123,7 +123,7 @@ const GarageRegistrationScreen = () => {
   if (profileLoading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#087F5B" />
+        <ActivityIndicator size="large" color="#005bb5" />
         <Text>Loading your profile...</Text>
       </View>
     );
@@ -269,28 +269,28 @@ const styles = StyleSheet.create({
   heading: {
     fontSize: 25,
     fontWeight: 'bold',
-    color: '#12372A',
+    color: '#1e1e1e',
     marginTop: 10,
   },
   subtitle: {
-    color: '#718078',
+    color: '#767676',
     marginTop: 8,
     marginBottom: 22,
   },
   label: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#294638',
+    color: '#404040',
     marginBottom: 7,
   },
   input: {
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#DCE6E0',
+    borderColor: '#dcdcdc',
     borderRadius: 9,
     padding: 12,
     marginBottom: 16,
-    color: '#222222',
+    color: '#1e1e1e',
   },
   textArea: {
     height: 90,
@@ -306,15 +306,15 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: '#aaaaaa',
     backgroundColor: '#FFFFFF',
   },
   chipSelected: {
-    backgroundColor: '#087F5B',
-    borderColor: '#087F5B',
+    backgroundColor: '#005bb5',
+    borderColor: '#005bb5',
   },
   chipText: {
-    color: '#334155',
+    color: '#404040',
     fontSize: 13,
     fontWeight: '600',
   },
@@ -326,12 +326,12 @@ const styles = StyleSheet.create({
     borderRadius: 9,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: '#aaaaaa',
     backgroundColor: '#FFFFFF',
     marginBottom: 16,
   },
   button: {
-    backgroundColor: '#087F5B',
+    backgroundColor: '#005bb5',
     padding: 16,
     borderRadius: 10,
     alignItems: 'center',
@@ -350,11 +350,11 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: '#aaaaaa',
     backgroundColor: '#FFFFFF',
   },
   secondaryButtonText: {
-    color: '#334155',
+    color: '#404040',
     fontWeight: '600',
   },
   errorText: {

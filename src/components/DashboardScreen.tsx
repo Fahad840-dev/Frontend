@@ -755,7 +755,7 @@ export default function DashboardScreen({
           </Pressable>
           <Text style={styles.subTitle}>Service Requests</Text>
 
-          <View style={{ flexDirection: "row", borderBottomWidth: 1, borderBottomColor: "#e5ecea" }}>
+          <View style={{ flexDirection: "row", borderBottomWidth: 1, borderBottomColor: "#e5e5e5" }}>
             <Pressable
               onPress={() => setRequestTab("new")}
               style={{
@@ -763,13 +763,13 @@ export default function DashboardScreen({
                 paddingVertical: 12,
                 alignItems: "center",
                 borderBottomWidth: requestTab === "new" ? 3 : 0,
-                borderBottomColor: "#00b876",
+                borderBottomColor: "#0066cc",
               }}
             >
               <Text
                 style={{
                   fontWeight: requestTab === "new" ? "800" : "600",
-                  color: requestTab === "new" ? "#0b1730" : "#475569",
+                  color: requestTab === "new" ? "#1e1e1e" : "#404040",
                 }}
               >
                 New Request
@@ -782,13 +782,13 @@ export default function DashboardScreen({
                 paddingVertical: 12,
                 alignItems: "center",
                 borderBottomWidth: requestTab === "list" ? 3 : 0,
-                borderBottomColor: "#00b876",
+                borderBottomColor: "#0066cc",
               }}
             >
               <Text
                 style={{
                   fontWeight: requestTab === "list" ? "800" : "600",
-                  color: requestTab === "list" ? "#0b1730" : "#475569",
+                  color: requestTab === "list" ? "#1e1e1e" : "#404040",
                 }}
               >
                 My Requests ({displayedRequests.length})
@@ -825,7 +825,7 @@ export default function DashboardScreen({
                     style={{
                       fontSize: 13.5,
                       fontWeight: "600",
-                      color: "#0f172a",
+                      color: "#1e1e1e",
                     }}
                   >
                     {selectedEv.name}
@@ -841,7 +841,7 @@ export default function DashboardScreen({
               <TextInput
                 style={styles.textInput}
                 placeholder="e.g. Brakes making noise"
-                placeholderTextColor="#9aa7b0"
+                placeholderTextColor="#aaaaaa"
                 value={issueTitle}
                 onChangeText={setIssueTitle}
               />
@@ -889,7 +889,7 @@ export default function DashboardScreen({
                   <TextInput
                     style={styles.textInput}
                     placeholder="Enter amount"
-                    placeholderTextColor="#9aa7b0"
+                    placeholderTextColor="#aaaaaa"
                     keyboardType="numeric"
                     value={issueOffer}
                     onChangeText={setIssueOffer}
@@ -900,7 +900,7 @@ export default function DashboardScreen({
                   <TextInput
                     style={styles.textInput}
                     placeholder="e.g. Model Town, Lahore"
-                    placeholderTextColor="#9aa7b0"
+                    placeholderTextColor="#aaaaaa"
                     value={issueLocation}
                     onChangeText={setIssueLocation}
                   />
@@ -911,7 +911,7 @@ export default function DashboardScreen({
               <TextInput
                 style={[styles.textInput, styles.textArea]}
                 placeholder="Describe the problem..."
-                placeholderTextColor="#9aa7b0"
+                placeholderTextColor="#aaaaaa"
                 value={issueDesc}
                 onChangeText={setIssueDesc}
                 multiline
@@ -978,11 +978,11 @@ export default function DashboardScreen({
                   <Pressable
                     style={[
                       styles.smallBtn,
-                      { alignSelf: "flex-start", borderColor: "#28b67a" },
+                      { alignSelf: "flex-start", borderColor: "#007fff" },
                     ]}
                     onPress={() => setSelectedRequest(issue)}
                   >
-                    <Text style={[styles.smallBtnText, { color: "#0f7a4d" }]}>
+                    <Text style={[styles.smallBtnText, { color: "#0052a3" }]}>
                       View Details
                     </Text>
                   </Pressable>
@@ -1301,7 +1301,7 @@ export default function DashboardScreen({
 
         {garageLoading ? (
           <View style={styles.loadBox}>
-            <ActivityIndicator size="small" color="#00c389" />
+            <ActivityIndicator size="small" color="#007fff" />
             <Text style={styles.loadText}>Loading your saved garage...</Text>
           </View>
         ) : null}
@@ -1368,7 +1368,7 @@ export default function DashboardScreen({
                 style={styles.ctaOutline}
                 onPress={() => setActiveTab("map")}
               >
-                <PinIcon size={16} color="#1e293b" />
+                <PinIcon size={16} color="#1e1e1e" />
                 <Text style={styles.ctaOutlineText}>{t.findChargers}</Text>
               </Pressable>
             </View>
@@ -1417,7 +1417,7 @@ export default function DashboardScreen({
                   style={[
                     styles.langBtn,
                     vehicleCategory === "car" && {
-                      backgroundColor: "#00c389",
+                      backgroundColor: "#007fff",
                     },
                   ]}
                   onPress={() => switchVehicleCategory("car")}
@@ -1435,7 +1435,7 @@ export default function DashboardScreen({
                   style={[
                     styles.langBtn,
                     vehicleCategory === "scooter" && {
-                      backgroundColor: "#00c389",
+                      backgroundColor: "#007fff",
                     },
                   ]}
                   onPress={() => switchVehicleCategory("scooter")}
@@ -1531,7 +1531,7 @@ export default function DashboardScreen({
 
             <View style={styles.toolCard}>
               <View style={styles.toolIconBox}>
-                <CarIcon size={20} color="#00c389" />
+                <CarIcon size={20} color="#007fff" />
               </View>
               <Text style={styles.toolTitle}>Find Mechanic</Text>
               <Text style={styles.toolDesc}>
@@ -1545,7 +1545,7 @@ export default function DashboardScreen({
 
             <View style={styles.toolCard}>
               <View style={styles.toolIconBox}>
-                <ScanIcon size={20} color="#00c389" />
+                <ScanIcon size={20} color="#007fff" />
               </View>
               <Text style={styles.toolTitle}>AI Visual Fault Inspection</Text>
               <Text style={styles.toolDesc}>
@@ -1559,7 +1559,7 @@ export default function DashboardScreen({
 
             <View style={styles.toolCard}>
               <View style={styles.toolIconBox}>
-                <PinIcon size={20} color="#00c389" />
+                <PinIcon size={20} color="#007fff" />
               </View>
               <Text style={styles.toolTitle}>Live GPS &amp; Charging Map</Text>
               <Text style={styles.toolDesc}>
@@ -1597,7 +1597,7 @@ export default function DashboardScreen({
               <Pressable
                 style={[
                   styles.langBtn,
-                  vehicleCategory === "car" && { backgroundColor: "#00c389" },
+                  vehicleCategory === "car" && { backgroundColor: "#007fff" },
                 ]}
                 onPress={() => switchVehicleCategory("car")}
               >
@@ -1614,7 +1614,7 @@ export default function DashboardScreen({
                 style={[
                   styles.langBtn,
                   vehicleCategory === "scooter" && {
-                    backgroundColor: "#00c389",
+                    backgroundColor: "#007fff",
                   },
                 ]}
                 onPress={() => switchVehicleCategory("scooter")}
@@ -1733,7 +1733,7 @@ export default function DashboardScreen({
                 <Pressable
                   style={[
                     styles.langBtn,
-                    newEvCategory === "car" && { backgroundColor: "#00c389" },
+                    newEvCategory === "car" && { backgroundColor: "#007fff" },
                   ]}
                   onPress={() => {
                     setNewEvCategory("car");
@@ -1754,7 +1754,7 @@ export default function DashboardScreen({
                   style={[
                     styles.langBtn,
                     newEvCategory === "scooter" && {
-                      backgroundColor: "#00c389",
+                      backgroundColor: "#007fff",
                     },
                   ]}
                   onPress={() => {
@@ -1782,7 +1782,7 @@ export default function DashboardScreen({
                     ? "e.g., Crown, Crown Pro, EEV S1"
                     : "e.g., BYD Atto 3"
                 }
-                placeholderTextColor="#9aa7b0"
+                placeholderTextColor="#aaaaaa"
                 value={newEvName}
                 onChangeText={setNewEvName}
               />
@@ -1831,7 +1831,7 @@ export default function DashboardScreen({
                   <TextInput
                     style={styles.textInput}
                     placeholder="LEA-25-123"
-                    placeholderTextColor="#9aa7b0"
+                    placeholderTextColor="#aaaaaa"
                     value={newEvPlate}
                     onChangeText={setNewEvPlate}
                   />
@@ -2020,7 +2020,7 @@ export default function DashboardScreen({
               <TextInput
                 style={styles.textInput}
                 placeholder="+92 3XX XXXXXXX"
-                placeholderTextColor="#9aa7b0"
+                placeholderTextColor="#aaaaaa"
                 keyboardType="phone-pad"
                 value={sosPhone}
                 onChangeText={setSosPhone}
@@ -2030,7 +2030,7 @@ export default function DashboardScreen({
               <TextInput
                 style={[styles.textInput, styles.textArea]}
                 placeholder="Landmark, battery level, or safety note..."
-                placeholderTextColor="#9aa7b0"
+                placeholderTextColor="#aaaaaa"
                 value={sosNotes}
                 onChangeText={setSosNotes}
                 multiline
@@ -2161,7 +2161,7 @@ export default function DashboardScreen({
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: "#f6fbf9" },
+  safe: { flex: 1, backgroundColor: "#f7f7f7" },
   flex: { flex: 1 },
   hiddenHint: { display: "none" },
   navbar: {
@@ -2172,23 +2172,23 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     backgroundColor: "#ffffff",
     borderBottomWidth: 1,
-    borderBottomColor: "#e6efec",
+    borderBottomColor: "#e5e5e5",
   },
   navBrand: { flexDirection: "row", alignItems: "center", gap: 6 },
-  navBrandName: { fontSize: 19, fontWeight: "800", color: "#0f172a" },
+  navBrandName: { fontSize: 19, fontWeight: "800", color: "#1e1e1e" },
   navRight: { flexDirection: "row", alignItems: "center", gap: 8 },
   langToggle: {
     flexDirection: "row",
-    backgroundColor: "#f1f6f4",
+    backgroundColor: "#f0f0f0",
     borderRadius: 999,
     padding: 2,
     borderWidth: 1,
-    borderColor: "#dbe6e2",
+    borderColor: "#dcdcdc",
   },
   langBtn: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999 },
   langBtnActive: { backgroundColor: "#ffffff" },
-  langText: { fontSize: 11, fontWeight: "700", color: "#5b6b73" },
-  langTextActive: { color: "#0f172a" },
+  langText: { fontSize: 11, fontWeight: "700", color: "#5f5f5f" },
+  langTextActive: { color: "#1e1e1e" },
   sosBtn: {
     paddingHorizontal: 10,
     paddingVertical: 6,
@@ -2204,7 +2204,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 999,
-    backgroundColor: "#00c389",
+    backgroundColor: "#007fff",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -2212,7 +2212,7 @@ const styles = StyleSheet.create({
   tabBarWrap: {
     backgroundColor: "#ffffff",
     borderBottomWidth: 1,
-    borderBottomColor: "#e6efec",
+    borderBottomColor: "#e5e5e5",
   },
   tabBar: { paddingHorizontal: 12, paddingVertical: 8, gap: 6 },
   tabItem: {
@@ -2223,24 +2223,24 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 999,
   },
-  tabItemActive: { backgroundColor: "#e8faf3" },
-  tabDot: { width: 6, height: 6, borderRadius: 999, backgroundColor: "#00c389" },
-  tabText: { fontSize: 12.5, fontWeight: "600", color: "#5b6b73" },
-  tabTextActive: { color: "#065f46", fontWeight: "700" },
+  tabItemActive: { backgroundColor: "#eef6ff" },
+  tabDot: { width: 6, height: 6, borderRadius: 999, backgroundColor: "#007fff" },
+  tabText: { fontSize: 12.5, fontWeight: "600", color: "#5f5f5f" },
+  tabTextActive: { color: "#0052a3", fontWeight: "700" },
   content: { padding: 16, paddingBottom: 38, gap: 14 },
-  previewHint: { fontSize: 12, color: "#64748b", fontStyle: "italic" },
+  previewHint: { fontSize: 12, color: "#5f5f5f", fontStyle: "italic" },
   quickLinks: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   loadBox: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    backgroundColor: "#effaf6",
+    backgroundColor: "#f2f8ff",
     borderWidth: 1,
-    borderColor: "#c9efe2",
+    borderColor: "#cce5ff",
     borderRadius: 9,
     padding: 10,
   },
-  loadText: { fontSize: 12.5, color: "#065f46", fontWeight: "600" },
+  loadText: { fontSize: 12.5, color: "#0052a3", fontWeight: "600" },
   garageErrorBox: {
     backgroundColor: "#fef2f2",
     borderWidth: 1,
@@ -2254,18 +2254,18 @@ const styles = StyleSheet.create({
   quickLinkBtn: {
     backgroundColor: "#ffffff",
     borderWidth: 1,
-    borderColor: "#d5e2de",
+    borderColor: "#cccccc",
     borderRadius: 999,
     paddingHorizontal: 14,
     paddingVertical: 9,
   },
-  quickLinkText: { fontSize: 12.5, fontWeight: "700", color: "#065f46" },
+  quickLinkText: { fontSize: 12.5, fontWeight: "700", color: "#0052a3" },
   heroBadge: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
     alignSelf: "flex-start",
-    backgroundColor: "#ddf7ee",
+    backgroundColor: "#e6f2ff",
     paddingHorizontal: 11,
     paddingVertical: 5,
     borderRadius: 999,
@@ -2274,16 +2274,16 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: "800",
     letterSpacing: 0.7,
-    color: "#047857",
+    color: "#0052a3",
   },
   heroTitle: {
     fontSize: 28,
     fontWeight: "800",
     lineHeight: 34,
     letterSpacing: -0.6,
-    color: "#0f172a",
+    color: "#1e1e1e",
   },
-  heroSub: { fontSize: 14, lineHeight: 21, color: "#55656d" },
+  heroSub: { fontSize: 14, lineHeight: 21, color: "#5f5f5f" },
   ctaRow: { flexDirection: "row", gap: 10, flexWrap: "wrap" },
   ctaPrimary: {
     flexDirection: "row",
@@ -2293,7 +2293,7 @@ const styles = StyleSheet.create({
     height: 44,
     paddingHorizontal: 16,
     borderRadius: 10,
-    backgroundColor: "#00c389",
+    backgroundColor: "#007fff",
   },
   ctaPrimaryText: { color: "#ffffff", fontSize: 13.5, fontWeight: "700" },
   ctaOutline: {
@@ -2306,23 +2306,23 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: "#ffffff",
     borderWidth: 1.5,
-    borderColor: "#cbd9d4",
+    borderColor: "#aaaaaa",
   },
-  ctaOutlineText: { color: "#1e293b", fontSize: 13.5, fontWeight: "600" },
+  ctaOutlineText: { color: "#1e1e1e", fontSize: 13.5, fontWeight: "600" },
   offerBar: {
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
     padding: 13,
     borderRadius: 12,
-    backgroundColor: "#e8f8f2",
+    backgroundColor: "#eef6ff",
     borderWidth: 1,
-    borderColor: "#c6eee0",
+    borderColor: "#cce5ff",
   },
-  offerTitle: { fontSize: 13, fontWeight: "700", color: "#0f172a" },
-  offerSub: { fontSize: 11.5, color: "#3f5550", marginTop: 2 },
+  offerTitle: { fontSize: 13, fontWeight: "700", color: "#1e1e1e" },
+  offerSub: { fontSize: 11.5, color: "#404040", marginTop: 2 },
   offerBtn: {
-    backgroundColor: "#00c389",
+    backgroundColor: "#007fff",
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 8,
@@ -2343,17 +2343,17 @@ const styles = StyleSheet.create({
     borderRadius: 9,
     backgroundColor: "#ffffff",
     borderWidth: 1,
-    borderColor: "#d5e2de",
+    borderColor: "#cccccc",
   },
   evDot: { width: 10, height: 10, borderRadius: 999 },
-  evTriggerText: { fontSize: 13, fontWeight: "700", color: "#0f172a" },
+  evTriggerText: { fontSize: 13, fontWeight: "700", color: "#1e1e1e" },
   locPill: {
-    backgroundColor: "#eef4f2",
+    backgroundColor: "#f0f0f0",
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 999,
   },
-  locText: { fontSize: 11.5, fontWeight: "600", color: "#5b6b73" },
+  locText: { fontSize: 11.5, fontWeight: "600", color: "#5f5f5f" },
   previewTag: {
     backgroundColor: "#fffbeb",
     borderWidth: 1,
@@ -2370,46 +2370,46 @@ const styles = StyleSheet.create({
     backgroundColor: "#ffffff",
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: "#e2ece9",
+    borderColor: "#e5e5e5",
     padding: 14,
   },
   sohTitleRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  sohTitle: { fontSize: 14, fontWeight: "800", color: "#0f172a" },
+  sohTitle: { fontSize: 14, fontWeight: "800", color: "#1e1e1e" },
   livePill: {
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    backgroundColor: "#e6fbf3",
+    backgroundColor: "#e6f2ff",
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 999,
   },
-  liveText: { fontSize: 9.5, fontWeight: "800", color: "#047857" },
-  sohSub: { fontSize: 11.5, color: "#5b6b73", marginTop: 2 },
+  liveText: { fontSize: 9.5, fontWeight: "800", color: "#0052a3" },
+  sohSub: { fontSize: 11.5, color: "#5f5f5f", marginTop: 2 },
   rangePill: {
     alignSelf: "flex-start",
-    backgroundColor: "#d8f6ea",
+    backgroundColor: "#d9ecff",
     paddingHorizontal: 9,
     paddingVertical: 3,
     borderRadius: 999,
     marginTop: 5,
   },
-  rangeText: { fontSize: 10.5, fontWeight: "700", color: "#047857" },
+  rangeText: { fontSize: 10.5, fontWeight: "700", color: "#0052a3" },
   carStage: { alignItems: "center", justifyContent: "center", paddingVertical: 4 },
   carImg: { width: "100%", height: 185 },
   diagCard: {
     backgroundColor: "#ffffff",
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: "#e2ece9",
+    borderColor: "#e5e5e5",
     padding: 15,
     gap: 10,
   },
-  diagTitle: { fontSize: 14, fontWeight: "800", color: "#0f172a" },
+  diagTitle: { fontSize: 14, fontWeight: "800", color: "#1e1e1e" },
   diagRow: { flexDirection: "row", alignItems: "center", gap: 12 },
-  diagDivider: { height: 1, backgroundColor: "#f0f5f3" },
-  diagLabel: { fontSize: 11.5, color: "#64748b", fontWeight: "500" },
-  diagThermal: { fontSize: 13.5, fontWeight: "800", color: "#059669" },
+  diagDivider: { height: 1, backgroundColor: "#f0f0f0" },
+  diagLabel: { fontSize: 11.5, color: "#5f5f5f", fontWeight: "500" },
+  diagThermal: { fontSize: 13.5, fontWeight: "800", color: "#0066cc" },
   diagCoil: { fontSize: 13.5, fontWeight: "800", color: "#0284c7" },
   diagFooter: {
     flexDirection: "row",
@@ -2417,21 +2417,21 @@ const styles = StyleSheet.create({
     gap: 7,
     paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: "#f0f5f3",
+    borderTopColor: "#f0f0f0",
   },
-  diagFooterText: { fontSize: 11.5, fontWeight: "600", color: "#64748b" },
+  diagFooterText: { fontSize: 11.5, fontWeight: "600", color: "#5f5f5f" },
   sectionKicker: {
     marginTop: 6,
     fontSize: 11,
     fontWeight: "800",
     letterSpacing: 1.5,
-    color: "#64748b",
+    color: "#5f5f5f",
   },
   toolCard: {
     backgroundColor: "#ffffff",
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: "#e6efec",
+    borderColor: "#e5e5e5",
     padding: 18,
     gap: 8,
   },
@@ -2439,26 +2439,26 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 12,
-    backgroundColor: "#ebfbf5",
+    backgroundColor: "#eef6ff",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 2,
   },
-  toolTitle: { fontSize: 16, fontWeight: "800", color: "#0f172a" },
-  toolDesc: { fontSize: 13, lineHeight: 19, color: "#5b6b73" },
-  toolLink: { fontSize: 13.5, fontWeight: "700", color: "#059669", marginTop: 4 },
+  toolTitle: { fontSize: 16, fontWeight: "800", color: "#1e1e1e" },
+  toolDesc: { fontSize: 13, lineHeight: 19, color: "#5f5f5f" },
+  toolLink: { fontSize: 13.5, fontWeight: "700", color: "#0066cc", marginTop: 4 },
   subCard: {
     backgroundColor: "#ffffff",
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: "#e6efec",
+    borderColor: "#e5e5e5",
     padding: 18,
     gap: 10,
   },
   kickerBadge: {
     alignSelf: "flex-start",
-    backgroundColor: "#ddf7ee",
-    color: "#047857",
+    backgroundColor: "#e6f2ff",
+    color: "#0052a3",
     fontSize: 10,
     fontWeight: "800",
     letterSpacing: 0.8,
@@ -2467,26 +2467,26 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     overflow: "hidden",
   },
-  subTitle: { fontSize: 21, fontWeight: "800", color: "#0f172a" },
-  subDesc: { fontSize: 13, lineHeight: 19, color: "#5b6b73" },
+  subTitle: { fontSize: 21, fontWeight: "800", color: "#1e1e1e" },
+  subDesc: { fontSize: 13, lineHeight: 19, color: "#5f5f5f" },
   panel: {
-    backgroundColor: "#f8fbfa",
+    backgroundColor: "#f7f7f7",
     borderWidth: 1,
-    borderColor: "#e5eeeb",
+    borderColor: "#e5e5e5",
     borderRadius: 12,
     padding: 14,
     gap: 10,
   },
-  panelTitle: { fontSize: 15, fontWeight: "800", color: "#0f172a" },
-  inputLabel: { fontSize: 12, fontWeight: "600", color: "#334155" },
+  panelTitle: { fontSize: 15, fontWeight: "800", color: "#1e1e1e" },
+  inputLabel: { fontSize: 12, fontWeight: "600", color: "#404040" },
   textInput: {
     height: 42,
     borderWidth: 1,
-    borderColor: "#dfe8e5",
+    borderColor: "#dcdcdc",
     borderRadius: 9,
     paddingHorizontal: 12,
     backgroundColor: "#ffffff",
-    color: "#0f172a",
+    color: "#1e1e1e",
     fontSize: 13.5,
   },
   textArea: { height: 82, paddingVertical: 10 },
@@ -2497,16 +2497,16 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: "#d5e2de",
+    borderColor: "#cccccc",
     backgroundColor: "#ffffff",
   },
-  selectChipActive: { backgroundColor: "#00c389", borderColor: "#00c389" },
-  selectChipText: { fontSize: 12, fontWeight: "600", color: "#334155" },
+  selectChipActive: { backgroundColor: "#007fff", borderColor: "#007fff" },
+  selectChipText: { fontSize: 12, fontWeight: "600", color: "#404040" },
   selectChipTextActive: { color: "#ffffff" },
   listCard: {
-    backgroundColor: "#f8fbfa",
+    backgroundColor: "#f7f7f7",
     borderWidth: 1,
-    borderColor: "#e2ece9",
+    borderColor: "#e5e5e5",
     borderRadius: 12,
     padding: 13,
     gap: 6,
@@ -2518,26 +2518,26 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: 8,
   },
-  listTitle: { flex: 1, fontSize: 14, fontWeight: "700", color: "#0f172a" },
-  listMeta: { fontSize: 11.5, color: "#64748b" },
-  listDesc: { fontSize: 12.5, lineHeight: 18, color: "#475569" },
+  listTitle: { flex: 1, fontSize: 14, fontWeight: "700", color: "#1e1e1e" },
+  listMeta: { fontSize: 11.5, color: "#5f5f5f" },
+  listDesc: { fontSize: 12.5, lineHeight: 18, color: "#404040" },
   statusPill: {
-    backgroundColor: "#ddf7ee",
+    backgroundColor: "#e6f2ff",
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 999,
   },
-  statusPillText: { fontSize: 9.5, fontWeight: "800", color: "#047857" },
+  statusPillText: { fontSize: 9.5, fontWeight: "800", color: "#0052a3" },
   actionRow: { flexDirection: "row", flexWrap: "wrap", gap: 7, marginTop: 4 },
   smallBtn: {
     borderWidth: 1,
-    borderColor: "#d5e2de",
+    borderColor: "#cccccc",
     backgroundColor: "#ffffff",
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 7,
   },
-  smallBtnText: { fontSize: 11.5, fontWeight: "600", color: "#334155" },
+  smallBtnText: { fontSize: 11.5, fontWeight: "600", color: "#404040" },
   smallBtnDanger: { borderColor: "#fecaca", backgroundColor: "#fff5f5" },
   smallBtnDangerText: { fontSize: 11.5, fontWeight: "600", color: "#b91c1c" },
   warnBox: {
@@ -2557,7 +2557,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   updateTitle: { fontSize: 13.5, fontWeight: "700", color: "#1e3a8a" },
-  updateText: { fontSize: 12.5, color: "#334155" },
+  updateText: { fontSize: 12.5, color: "#404040" },
   updateBtn: {
     alignSelf: "flex-start",
     paddingHorizontal: 12,
@@ -2568,14 +2568,14 @@ const styles = StyleSheet.create({
   },
   updateBtnText: { fontSize: 12.5, fontWeight: "700", color: "#ffffff" },
   okBox: {
-    backgroundColor: "#ecfdf5",
+    backgroundColor: "#eef6ff",
     borderWidth: 1,
-    borderColor: "#a7f3d0",
+    borderColor: "#b3d7ff",
     borderRadius: 9,
     padding: 10,
     gap: 6,
   },
-  okText: { fontSize: 12.5, color: "#065f46" },
+  okText: { fontSize: 12.5, color: "#0052a3" },
   errBox: {
     backgroundColor: "#fef2f2",
     borderWidth: 1,
@@ -2586,7 +2586,7 @@ const styles = StyleSheet.create({
   errText: { fontSize: 12.5, color: "#b91c1c" },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: "rgba(15,23,42,0.45)",
+    backgroundColor: "rgba(30, 30, 30,0.45)",
     justifyContent: "center",
     padding: 16,
   },
@@ -2597,7 +2597,7 @@ const styles = StyleSheet.create({
     padding: 18,
     gap: 10,
   },
-  modalTitle: { fontSize: 18, fontWeight: "800", color: "#0f172a" },
+  modalTitle: { fontSize: 18, fontWeight: "800", color: "#1e1e1e" },
   pickerRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   pickerItem: {
     flex: 1,
@@ -2608,11 +2608,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: 9,
     borderWidth: 1,
-    borderColor: "#e6efec",
+    borderColor: "#e5e5e5",
   },
-  pickerItemActive: { backgroundColor: "#e9faf3", borderColor: "#00c389" },
-  pickerText: { flex: 1, fontSize: 14, fontWeight: "600", color: "#0f172a" },
-  checkEmerald: { fontSize: 15, fontWeight: "800", color: "#047857" },
+  pickerItemActive: { backgroundColor: "#eef6ff", borderColor: "#007fff" },
+  pickerText: { flex: 1, fontSize: 14, fontWeight: "600", color: "#1e1e1e" },
+  checkEmerald: { fontSize: 15, fontWeight: "800", color: "#0052a3" },
   delBtn: {
     width: 34,
     height: 38,
@@ -2626,13 +2626,13 @@ const styles = StyleSheet.create({
   delBtnText: { fontSize: 18, fontWeight: "700", color: "#b91c1c" },
   rolePill: {
     alignSelf: "flex-start",
-    backgroundColor: "#dff7ee",
+    backgroundColor: "#e6f2ff",
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 999,
     marginTop: 4,
   },
-  rolePillText: { fontSize: 11.5, fontWeight: "700", color: "#047857" },
+  rolePillText: { fontSize: 11.5, fontWeight: "700", color: "#0052a3" },
   signOutBtn: {
     height: 44,
     borderRadius: 10,

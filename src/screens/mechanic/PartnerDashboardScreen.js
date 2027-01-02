@@ -153,12 +153,12 @@ const PartnerDashboardScreen = () => {
     const isUpdating = updatingId === requestId;
     const statusColors = {
       pending: ['#A56A00', '#FFF2D6'],
-      accepted: ['#087F5B', '#DDF3E8'],
+      accepted: ['#005bb5', '#e6f2ff'],
       declined: ['#C03939', '#FCE3E3'],
       in_progress: ['#075985', '#E0F2FE'],
       completed: ['#166534', '#DCFCE7'],
     };
-    const [statusColor, statusBg] = statusColors[item.status] || ['#475569', '#E2E8F0'];
+    const [statusColor, statusBg] = statusColors[item.status] || ['#404040', '#e5e5e5'];
 
     return (
       <View style={styles.card}>
@@ -260,7 +260,7 @@ const PartnerDashboardScreen = () => {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#087F5B" />
+        <ActivityIndicator size="large" color="#005bb5" />
         <Text>Loading partner dashboard...</Text>
       </View>
     );
@@ -378,11 +378,11 @@ const styles = StyleSheet.create({
   heading: {
     fontSize: 25,
     fontWeight: 'bold',
-    color: '#12372A',
+    color: '#1e1e1e',
     marginTop: 10,
   },
   subtitle: {
-    color: '#718078',
+    color: '#767676',
     marginTop: 6,
     marginBottom: 16,
   },
@@ -396,14 +396,14 @@ const styles = StyleSheet.create({
   garageName: {
     fontSize: 17,
     fontWeight: 'bold',
-    color: '#173D2D',
+    color: '#1e1e1e',
   },
   garageMeta: {
-    color: '#627168',
+    color: '#5f5f5f',
     marginTop: 4,
   },
   availabilityButton: {
-    backgroundColor: '#087F5B',
+    backgroundColor: '#005bb5',
     padding: 11,
     borderRadius: 9,
     alignItems: 'center',
@@ -413,7 +413,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#A56A00',
   },
   refreshButton: {
-    backgroundColor: '#087F5B',
+    backgroundColor: '#005bb5',
     padding: 13,
     borderRadius: 9,
     alignItems: 'center',
@@ -437,7 +437,7 @@ const styles = StyleSheet.create({
   requestTitle: {
     fontSize: 17,
     fontWeight: 'bold',
-    color: '#173D2D',
+    color: '#1e1e1e',
   },
   status: {
     fontWeight: 'bold',
@@ -448,11 +448,11 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: 1,
-    backgroundColor: '#E9EFEB',
+    backgroundColor: '#e5e5e5',
     marginVertical: 14,
   },
   info: {
-    color: '#627168',
+    color: '#5f5f5f',
     fontSize: 14,
     marginBottom: 7,
   },
@@ -463,7 +463,7 @@ const styles = StyleSheet.create({
   },
   acceptButton: {
     flex: 1,
-    backgroundColor: '#087F5B',
+    backgroundColor: '#005bb5',
     padding: 13,
     borderRadius: 8,
     alignItems: 'center',
@@ -483,7 +483,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   primaryButton: {
-    backgroundColor: '#087F5B',
+    backgroundColor: '#005bb5',
     paddingHorizontal: 22,
     paddingVertical: 14,
     borderRadius: 9,
@@ -494,12 +494,12 @@ const styles = StyleSheet.create({
     borderRadius: 9,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: '#aaaaaa',
     backgroundColor: '#FFFFFF',
     alignSelf: 'stretch',
   },
   secondaryButtonText: {
-    color: '#334155',
+    color: '#404040',
     fontWeight: '600',
   },
   buttonText: {
@@ -519,13 +519,13 @@ const styles = StyleSheet.create({
     color: '#B91C1C',
   },
   notice: {
-    color: '#087F5B',
+    color: '#005bb5',
     fontWeight: '600',
     marginBottom: 12,
   },
   emptyText: {
     textAlign: 'center',
-    color: '#87938C',
+    color: '#aaaaaa',
     marginVertical: 16,
   },
 });

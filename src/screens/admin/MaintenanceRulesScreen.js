@@ -28,6 +28,6 @@ const styles = StyleSheet.create({
   body: {
     fontSize: 14,
     lineHeight: 20,
-    color: '#5b6b73',
+    color: '#5f5f5f',
   },
 });

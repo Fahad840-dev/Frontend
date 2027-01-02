@@ -19,7 +19,7 @@ const StatusBadge = ({ status }) => {
     completed: 'Completed',
   };
 
-  const color = colors[status] || '#64748B';
+  const color = colors[status] || '#5f5f5f';
 
   return (
     <View style={[styles.badge, { backgroundColor: color + '20' }]}>
