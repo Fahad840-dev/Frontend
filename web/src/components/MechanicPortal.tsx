@@ -224,7 +224,7 @@ function DemoMap({ showRoute }: { showRoute: boolean }) {
     <div className="mp-map-wrap" aria-label="Demo location map">
       <svg className="mp-map-svg" viewBox="0 0 400 176" preserveAspectRatio="xMidYMid slice">
         {/* Base blocks */}
-        <rect width="400" height="176" fill="#edf1f5" />
+        <rect width="400" height="176" fill="#f0f0f0" />
         {/* Soft green parks */}
         <polygon points="0,36 72,22 86,68 0,88" fill="#d5ead8" />
         <polygon points="300,132 392,102 400,176 286,176" fill="#d5ead8" />
@@ -265,7 +265,7 @@ function DemoMap({ showRoute }: { showRoute: boolean }) {
             <path
               d="M150,114 L216,114 L268,68"
               fill="none"
-              stroke="#007bff"
+              stroke="#007fff"
               strokeWidth="4.5"
               strokeDasharray="8 6"
               strokeLinecap="round"
@@ -275,15 +275,15 @@ function DemoMap({ showRoute }: { showRoute: boolean }) {
               cx="274"
               cy="62"
               r="24"
-              fill="rgba(0, 123, 255, 0.14)"
-              stroke="#007bff"
+              fill="rgba(0, 127, 255, 0.18)"
+              stroke="#007fff"
               strokeWidth="1.5"
               strokeDasharray="4 4"
             />
             <g transform="translate(264, 48)">
               <path
                 d="M10 0C5.6 0 2 3.6 2 8c0 5.6 8 13.2 8 13.2S18 13.6 18 8c0-4.4-3.6-8-8-8z"
-                fill="#1c1c1c"
+                fill="#1e1e1e"
               />
               <circle cx="10" cy="8" r="3" fill="#ffffff" />
             </g>
@@ -294,8 +294,8 @@ function DemoMap({ showRoute }: { showRoute: boolean }) {
         <g transform={showRoute ? "translate(142, 114)" : "translate(200, 100)"}>
           <circle r="22" fill="rgba(0, 123, 255, 0.22)" />
           <circle r="10" fill="#ffffff" />
-          <circle r="7" fill="#007bff" />
-          <rect x="-20" y="-42" width="40" height="20" rx="10" fill="#1c1c1c" />
+          <circle r="7" fill="#007fff" />
+          <rect x="-20" y="-42" width="40" height="20" rx="10" fill="#1e1e1e" />
           <text
             x="0"
             y="-28"
