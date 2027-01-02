@@ -47,7 +47,7 @@ const ANDROID_REDIRECT = "evcare://auth/native";
 
 const WEB_ORIGIN = (
   process.env.EXPO_PUBLIC_AUTH_WEB_ORIGIN?.trim() ||
-  "https://evcare-web.vercel.app"
+  (typeof window !== "undefined" ? window.location?.origin : "") || "http://localhost:8081"
 ).replace(/\/+$/, "");
 
 const CODE_MAP: Record<string, string> = {

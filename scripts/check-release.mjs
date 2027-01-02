@@ -2,14 +2,16 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { parseEnv } from "node:util";
 
-const web = (process.env.EXPO_PUBLIC_AUTH_WEB_ORIGIN || "https://evcare-web.vercel.app").replace(/\/+$/, "");
+const web = (process.env.EXPO_PUBLIC_AUTH_WEB_ORIGIN || "").replace(/\/+$/, "");
+if (process.argv.includes("--live")) assert(web.startsWith("https://"), "Set EXPO_PUBLIC_AUTH_WEB_ORIGIN for live checks");
 const local = {};
 if (!process.argv.includes("--live") && !process.env.VERCEL) {
   for (const name of [".env",".env.production",".env.local",".env.production.local"]) {
     if (existsSync(name)) Object.assign(local,parseEnv(readFileSync(name,"utf8")));
   }
 }
-const api = (process.env.EXPO_PUBLIC_API_URL || local.EXPO_PUBLIC_API_URL || "https://evcare-api.vercel.app").replace(/\/+$/, "");
+const api = (process.env.EXPO_PUBLIC_API_URL || local.EXPO_PUBLIC_API_URL || "").replace(/\/+$/, "");
+assert(api, "Set EXPO_PUBLIC_API_URL before exporting the release");
 const auth = process.env.EXPO_PUBLIC_NEON_AUTH_URL || local.EXPO_PUBLIC_NEON_AUTH_URL;
 const routes = ["garage","stations","tracking","partner-garage","reset-password","download","workspace","jobs","history","statements","accounts","rules","station-map","maintenance","invoices","station","applications", "request-mechanic", "partner-matching", "mechanic-requests", "partner-dashboard", "roadside", "pricing"];
 const assets = "dist/_expo/static/js/web/";

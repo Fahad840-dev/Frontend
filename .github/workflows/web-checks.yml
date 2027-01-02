@@ -8,7 +8,8 @@ jobs:
     timeout-minutes: 15
     env:
       EXPO_PUBLIC_NEON_AUTH_URL: https://example.invalid/auth
-      EXPO_PUBLIC_API_URL: https://evcare-api.vercel.app
+      EXPO_PUBLIC_API_URL: https://api.example.invalid
+      EXPO_PUBLIC_AUTH_WEB_ORIGIN: https://web.example.invalid
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

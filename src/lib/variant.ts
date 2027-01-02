@@ -9,7 +9,8 @@ export const IS_STAFF_PORTAL = false;
 export const EXPECTED_PLATFORM: AppVariant = "owner";
 export const EXPECTED_CLIENT = IS_WEB ? "web" : "owner_app";
 
-export const STAFF_PORTAL_URL = "https://evcare-web.vercel.app";
+export const STAFF_PORTAL_URL = (process.env.EXPO_PUBLIC_AUTH_WEB_ORIGIN?.trim() ||
+  (typeof window !== "undefined" ? window.location?.origin : "") || "http://localhost:8081").replace(/\/+$/, "");
 export const DOWNLOAD_PAGE_PATH = "/download";
 
 export const getDownloadPageUrl = (): string => {

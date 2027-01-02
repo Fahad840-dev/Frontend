@@ -95,7 +95,7 @@ function mockServices(){
 try{
   await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
   const base=process.argv.includes("--local-web")?"http://localhost:8082":
-    process.argv.includes("--live-web")?"https://evcare-web.vercel.app":"http://127.0.0.1:"+server.address().port;
+    process.argv.includes("--live-web")?new URL(process.env.EXPO_PUBLIC_AUTH_WEB_ORIGIN).origin:"http://127.0.0.1:"+server.address().port;
   const port=await waitFor(async()=>(await readFile(join(profile,"DevToolsActivePort"),"utf8").catch(()=>"")).split("\n")[0],"browser startup");
   const tabs=await (await fetch("http://127.0.0.1:"+port.trim()+"/json/list")).json();
   socket=new WebSocket(tabs.find(t=>t.type==="page"&&t.url==="about:blank").webSocketDebuggerUrl);

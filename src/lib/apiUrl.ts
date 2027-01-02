@@ -50,7 +50,7 @@ export const resolveApiBaseUrl = (): string => {
   if (Platform.OS === "web" && typeof window !== "undefined") {
     const { hostname, protocol } = window.location;
     if (!isLoopbackHost(hostname)) {
-      return protocol === "https:" ? "https://evcare-api.vercel.app" : `http://${hostname}:${DEFAULT_API_PORT}`;
+      return protocol === "https:" ? window.location.origin + "/api" : `http://${hostname}:${DEFAULT_API_PORT}`;
     }
   }
 
