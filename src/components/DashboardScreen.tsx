@@ -20,9 +20,7 @@ import * as Location from "expo-location";
 import type { LocationSubscription } from "expo-location";
 import {
   API_BASE_URL,
-  DEFAULT_SERVICE_REQUESTS,
   EMERGENCY_TYPES,
-  INITIAL_VEHICLES,
   ISSUE_CATEGORIES,
   VEHICLE_ASSETS,
   fetchAndroidRelease,
@@ -139,12 +137,13 @@ export default function DashboardScreen({
   const [activeTab, setActiveTab] = useState<NavTab>("dashboard");
   const [lang, setLang] = useState<Lang>("en");
 
+  const [stations,setStations] = useState<{id:number;name:string;address:string;city:string;status:string}[]>([]);
   const [savedVehicles, setSavedVehicles] = useState<EVVehicle[]>([]);
   const [vehicleCategory, setVehicleCategory] = useState<"car" | "scooter">(
     "car"
   );
   const [newEvCategory, setNewEvCategory] = useState<"car" | "scooter">("car");
-  const [selectedId, setSelectedId] = useState<string>(INITIAL_VEHICLES[0].id);
+  const [selectedId, setSelectedId] = useState<string>("");
   const [issues, setIssues] = useState<ServiceIssue[]>([]);
   const [sosRequests, setSosRequests] = useState<EmergencyRequest[]>([]);
   const [garageLoaded, setGarageLoaded] = useState(false);
@@ -252,16 +251,14 @@ export default function DashboardScreen({
     getIdTokenRef.current = getIdToken;
   }, [getIdToken]);
 
-  const hasSavedVehicles = savedVehicles.length > 0;
-  const vehicles = hasSavedVehicles ? savedVehicles : INITIAL_VEHICLES;
+  const vehicles = savedVehicles;
   const filteredVehicles = vehicles.filter((v) =>
     vehicleCategory === "scooter"
       ? v.vehicleType === "scooter"
       : v.vehicleType !== "scooter"
   );
   const activeList = filteredVehicles.length > 0 ? filteredVehicles : vehicles;
-  const displayedRequests =
-    issues.length > 0 ? issues : DEFAULT_SERVICE_REQUESTS;
+  const displayedRequests = issues;
   const selectedEv =
     activeList.find((v) => v.id === selectedId) ?? activeList[0];
 
@@ -272,12 +269,7 @@ export default function DashboardScreen({
         ? v.vehicleType === "scooter"
         : v.vehicleType !== "scooter"
     );
-    const fallbackMatches = INITIAL_VEHICLES.filter((v) =>
-      nextCat === "scooter"
-        ? v.vehicleType === "scooter"
-        : v.vehicleType !== "scooter"
-    );
-    const target = matches[0] ?? fallbackMatches[0];
+    const target = matches[0];
     if (target) {
       setSelectedId(target.id);
       setIssueVehicleId(target.serverId ? String(target.serverId) : "");
@@ -322,10 +314,11 @@ export default function DashboardScreen({
       setGarageLoading(true);
       setGarageError("");
       try {
-        const [vRes, iRes, eRes] = await Promise.all([
+        const [vRes, iRes, eRes, stationsRes] = await Promise.all([
           authFetch("/vehicles"),
           authFetch("/issues"),
           authFetch("/emergency"),
+          authFetch("/stations").catch(()=>null),
         ]);
         if (!active) return;
         if (!vRes.ok || !iRes.ok) {
@@ -339,6 +332,7 @@ export default function DashboardScreen({
         const vData: ApiVehicle[] = await vRes.json();
         const iData: ServiceIssue[] = await iRes.json();
         const eData: EmergencyRequest[] = eRes.ok ? await eRes.json() : [];
+        if(stationsRes?.ok)setStations(await stationsRes.json());
         const mapped = vData.map(mapApiVehicle);
         setSavedVehicles(mapped);
         setIssues(iData);
@@ -351,7 +345,7 @@ export default function DashboardScreen({
       } catch {
         if (active) {
           setGarageError(
-            "Cannot reach the server. Showing demo preview data until the connection is restored."
+            "Cannot reach the server. Check your connection and try again."
           );
         }
       } finally {
@@ -432,7 +426,7 @@ export default function DashboardScreen({
       setSavedVehicles((prev) => {
         const next = prev.filter((item) => item.serverId !== ev.serverId);
         if (selectedId === ev.id) {
-          setSelectedId(next[0]?.id ?? INITIAL_VEHICLES[0].id);
+          setSelectedId(next[0]?.id ?? "");
         }
         return next;
       });
@@ -482,7 +476,7 @@ export default function DashboardScreen({
           category: issueCategory,
           description: issueDesc.trim(),
           offer_pkr: Math.round(parsedOffer),
-          location: issueLocation.trim() || selectedEv.location,
+          location: issueLocation.trim() || selectedEv?.location,
         }),
       });
       if (!response.ok) {
@@ -661,7 +655,7 @@ export default function DashboardScreen({
       const response = await authFetch("/emergency", {
         method: "POST",
         body: JSON.stringify({
-          vehicle_id: selectedEv.serverId ?? null,
+          vehicle_id: selectedEv?.serverId ?? null,
           emergency_type: sosType,
           notes: sosNotes.trim() || null,
           latitude: gpsCoords.lat,
@@ -796,7 +790,7 @@ export default function DashboardScreen({
             </Pressable>
           </View>
 
-          {requestTab === "new" ? (
+          {requestTab === "new" && !selectedEv ? <Pressable style={styles.ctaPrimary} onPress={()=>setAddEvOpen(true)}><Text style={styles.ctaPrimaryText}>{t.addEv}</Text></Pressable> : requestTab === "new" ? (
             <View style={{ gap: 10, paddingTop: 6 }}>
               <Text style={styles.inputLabel}>Vehicle</Text>
               <Pressable
@@ -956,7 +950,7 @@ export default function DashboardScreen({
             <View style={{ gap: 10, paddingTop: 4 }}>
               {issues.length === 0 && garageLoaded ? (
                 <Text style={styles.previewHint}>
-                  Showing sample requests. Your real requests will appear here after you post one.
+                  No service requests yet.
                 </Text>
               ) : null}
               {displayedRequests.map((issue) => (
@@ -970,7 +964,7 @@ export default function DashboardScreen({
                     </View>
                   </View>
                   <Text style={styles.listMeta}>
-                    {issue.vehicle_name || selectedEv.name} Â· {issue.location}
+                    {issue.vehicle_name || selectedEv?.name} Â· {issue.location}
                   </Text>
                   <Text style={styles.listDesc}>
                     Budget PKR {(issue.offer_pkr ?? 0).toLocaleString()}
@@ -1012,7 +1006,7 @@ export default function DashboardScreen({
                       </View>
                     </View>
                     <Text style={styles.listMeta}>
-                      {selectedRequest.vehicle_name || selectedEv.name} Â·{" "}
+                      {selectedRequest.vehicle_name || selectedEv?.name} Â·{" "}
                       {selectedRequest.location}
                     </Text>
                     <Text style={styles.listDesc}>
@@ -1097,26 +1091,17 @@ export default function DashboardScreen({
       return (
         <View style={styles.subCard}>
           <Text style={styles.kickerBadge}>CHARGING NETWORK</Text>
-          <Text style={styles.subTitle}>Live GPS &amp; Charging Map</Text>
-          <Text style={styles.subDesc}>
-            Nearby fast chargers around {selectedEv.location}
-          </Text>
-          <View style={styles.listCard}>
-            <Text style={styles.listTitle}>Model Town EV Hub (DC 60 kW)</Text>
-            <Text style={styles.listDesc}>1.2 km Â· 2 of 3 CCS2 stalls free.</Text>
-          </View>
-          <View style={styles.listCard}>
-            <Text style={styles.listTitle}>Gulberg Fast Charge (DC 120 kW)</Text>
-            <Text style={styles.listDesc}>4.1 km Â· Open 24/7.</Text>
-          </View>
-          <View style={styles.listCard}>
-            <Text style={styles.listTitle}>Packages Mall Station (AC 22 kW)</Text>
-            <Text style={styles.listDesc}>5.6 km Â· Parking level B1.</Text>
-          </View>
+          <Text style={styles.subTitle}>Charging stations</Text>
+          {!stations.length&&<Text style={styles.subDesc}>No stations to display.</Text>}
+          {stations.map(station=><View key={station.id} style={styles.listCard}>
+            <Text style={styles.listTitle}>{station.name} · {station.status}</Text>
+            <Text style={styles.listDesc}>{station.address}, {station.city}</Text>
+          </View>)}
         </View>
       );
     }
 
+    if (!selectedEv && (activeTab === "battery" || activeTab === "reminders")) return <Text>Add a vehicle to your garage first.</Text>;
     if (activeTab === "battery") {
       return (
         <View style={styles.subCard}>
@@ -1127,24 +1112,6 @@ export default function DashboardScreen({
           <Text style={styles.subDesc}>
             {selectedEv.healthLabel} Â· {selectedEv.rangeKm} km estimated range
           </Text>
-          <View style={styles.listCard}>
-            <View style={styles.diagRow}>
-              <ThermalSparkline />
-              <View>
-                <Text style={styles.diagLabel}>{t.thermalLabel}</Text>
-                <Text style={styles.diagThermal}>{t.thermalStatus}</Text>
-              </View>
-            </View>
-          </View>
-          <View style={styles.listCard}>
-            <View style={styles.diagRow}>
-              <CoilSparkline />
-              <View>
-                <Text style={styles.diagLabel}>{t.coilLabel}</Text>
-                <Text style={styles.diagCoil}>{t.coilStatus}</Text>
-              </View>
-            </View>
-          </View>
         </View>
       );
     }
@@ -1167,16 +1134,9 @@ export default function DashboardScreen({
         <Text style={styles.kickerBadge}>SCHEDULE</Text>
         <Text style={styles.subTitle}>Service Reminders</Text>
         <Text style={styles.subDesc}>
-          Upcoming maintenance for {selectedEv.name}
+          No scheduled maintenance yet.
         </Text>
-        <View style={styles.listCard}>
-          <Text style={styles.listTitle}>Tire Rotation</Text>
-          <Text style={styles.listDesc}>Every 10,000 km Â· Due in 1,800 km.</Text>
-        </View>
-        <View style={styles.listCard}>
-          <Text style={styles.listTitle}>Battery Coolant Check</Text>
-          <Text style={styles.listDesc}>Scheduled inspection in 3 months.</Text>
-        </View>
+
       </View>
     );
   };
@@ -1226,6 +1186,7 @@ export default function DashboardScreen({
           <Pressable
             style={[styles.sosBtn, activeSos && styles.sosBtnActive]}
             onPress={() => {
+              if (Platform.OS === "web") return router.push("/partner-matching");
               setSosOpen(true);
               setSosNotice(null);
             }}
@@ -1259,7 +1220,7 @@ export default function DashboardScreen({
               <Pressable
                 key={item.id}
                 style={[styles.tabItem, active && styles.tabItemActive]}
-                onPress={() => setActiveTab(item.id)}
+                onPress={() => Platform.OS==="web" && item.id==="bidding" ? router.push("/request-mechanic") : setActiveTab(item.id)}
               >
                 {active && <View style={styles.tabDot} />}
                 <Text
@@ -1323,11 +1284,11 @@ export default function DashboardScreen({
             style={styles.quickLinkBtn}
             onPress={() => router.push("/request-mechanic")}
           >
-            <Text style={styles.quickLinkText}>Request Mechanic</Text>
+            <Text style={styles.quickLinkText}>{Platform.OS==="web" ? "Book service" : "Request Mechanic"}</Text>
           </Pressable>
           <Pressable
             style={styles.quickLinkBtn}
-            onPress={() => router.push("/tracking")}
+            onPress={() => router.push(Platform.OS==="web" ? "/request-mechanic" : "/tracking")}
           >
             <Text style={styles.quickLinkText}>Track Requests</Text>
           </Pressable>
@@ -1335,7 +1296,7 @@ export default function DashboardScreen({
             style={styles.quickLinkBtn}
             onPress={() => router.push("/partner-matching")}
           >
-            <Text style={styles.quickLinkText}>Find Partners</Text>
+            <Text style={styles.quickLinkText}>{Platform.OS==="web" ? "Roadside" : "Find Partners"}</Text>
           </Pressable>
         </View>
 
@@ -1348,7 +1309,7 @@ export default function DashboardScreen({
             </View>
 
             <Text style={styles.heroTitle}>
-              {lang === "ur"
+              {!selectedEv ? "Your EV garage" : lang === "ur"
                 ? `Ø¢Ù¾ Ú©ÛŒ ${selectedEv.name} ${t.readySuffix}`
                 : `Your ${selectedEv.name} is Ready for the Road`}
             </Text>
@@ -1358,7 +1319,7 @@ export default function DashboardScreen({
             <View style={styles.ctaRow}>
               <Pressable
                 style={styles.ctaPrimary}
-                onPress={() => setActiveTab("bidding")}
+                onPress={() => Platform.OS==="web" ? router.push("/request-mechanic") : setActiveTab("bidding")}
               >
                 <CarIcon size={16} color="#ffffff" />
                 <Text style={styles.ctaPrimaryText}>{t.postBid}</Text>
@@ -1402,7 +1363,7 @@ export default function DashboardScreen({
               </View>
               <Pressable
                 style={styles.offerBtn}
-                onPress={() => setActiveTab("bidding")}
+                onPress={() => Platform.OS==="web" ? router.push("/request-mechanic") : setActiveTab("bidding")}
               >
                 <Text style={styles.offerBtnText}>
                   {latestOpenIssue ? "View â†’" : "Post â†’"}
@@ -1410,6 +1371,7 @@ export default function DashboardScreen({
               </Pressable>
             </View>
 
+            {!selectedEv ? <Pressable style={styles.ctaPrimary} onPress={()=>setAddEvOpen(true)}><Text style={styles.ctaPrimaryText}>{t.addEv}</Text></Pressable> : <>
             {/* EV Selector Row */}
             <View style={styles.selectorRow}>
               <View style={styles.langToggle}>
@@ -1466,11 +1428,7 @@ export default function DashboardScreen({
                 <Text style={styles.locText}>{selectedEv.location}</Text>
               </View>
 
-              {!hasSavedVehicles && garageLoaded && (
-                <View style={styles.previewTag}>
-                  <Text style={styles.previewTagText}>Preview Garage</Text>
-                </View>
-              )}
+
             </View>
 
             {/* Battery SOH Animated Floating Card */}
@@ -1502,30 +1460,7 @@ export default function DashboardScreen({
               />
             </View>
 
-            {/* Smart Diagnostics Animated Card */}
-            <View style={styles.diagCard}>
-              <Text style={styles.diagTitle}>{t.diagTitle}</Text>
-              <View style={styles.diagRow}>
-                <ThermalSparkline />
-                <View>
-                  <Text style={styles.diagLabel}>{t.thermalLabel}</Text>
-                  <Text style={styles.diagThermal}>{t.thermalStatus}</Text>
-                </View>
-              </View>
-              <View style={styles.diagDivider} />
-              <View style={styles.diagRow}>
-                <CoilSparkline />
-                <View>
-                  <Text style={styles.diagLabel}>{t.coilLabel}</Text>
-                  <Text style={styles.diagCoil}>{t.coilStatus}</Text>
-                </View>
-              </View>
-              <View style={styles.diagFooter}>
-                <LivePulseDot />
-                <Text style={styles.diagFooterText}>{t.telemetry}</Text>
-              </View>
-            </View>
-
+            </>}
             {/* Smart Mobility Tools */}
             <Text style={styles.sectionKicker}>{t.toolsKicker}</Text>
 
@@ -1538,7 +1473,7 @@ export default function DashboardScreen({
                 Propose your own repair budget in PKR and compare live
                 counter-offers from nearby EV mechanics.
               </Text>
-              <Pressable onPress={() => setActiveTab("bidding")}>
+              <Pressable onPress={() => Platform.OS==="web" ? router.push("/request-mechanic") : setActiveTab("bidding")}>
                 <Text style={styles.toolLink}>Open Bidding â†’</Text>
               </Pressable>
             </View>
@@ -1914,7 +1849,7 @@ export default function DashboardScreen({
                 Emergency Assistance &amp; Live GPS
               </Text>
               <Text style={styles.subDesc}>
-                Vehicle: {selectedEv.name} ({selectedEv.location}). {gpsStatus}
+                Vehicle: {selectedEv?.name ?? "No vehicle selected"}. {gpsStatus}
               </Text>
 
               <View style={styles.helplineRow}>
@@ -2662,8 +2597,3 @@ const styles = StyleSheet.create({
   helplineText: { fontSize: 11, fontWeight: "700", color: "#9f1239" },
   disabled: { opacity: 0.65 },
 });
-
-
-
-
-

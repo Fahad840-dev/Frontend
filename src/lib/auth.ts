@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { API_BASE_URL } from "@/lib/api";
+import { API_BASE_URL } from "@/lib/apiUrl";
 import type {
   NeonWebAuth,
   NeonWebError,
@@ -173,6 +173,7 @@ let state: AuthState = { ready: false, user: null };
 const listeners = new Set<() => void>();
 
 const setState = (next: AuthState) => {
+  if (state.ready && next.ready && state.user?.uid === next.user?.uid && state.user?.emailVerified === next.user?.emailVerified && state.user?.email === next.user?.email) return;
   state = next;
   listeners.forEach((listener) => listener());
 };
@@ -301,6 +302,20 @@ export async function completeNativeHandoff(code: string): Promise<void> {
   setState({ ready: true, user });
 }
 
+export async function requestVerificationCode(email: string): Promise<void> {
+  const result = await loadWebAuth().adapter.emailOtp.sendVerificationOtp({
+    email: email.trim().toLowerCase(), type: "email-verification",
+  });
+  if (result.error) throw toAuthError(result.error, "Unable to request a verification code.");
+}
+
+export async function confirmVerificationCode(email: string, otp: string): Promise<void> {
+  const result = await loadWebAuth().adapter.emailOtp.verifyEmail({
+    email: email.trim().toLowerCase(), otp: otp.trim(),
+  });
+  if (result.error) throw toAuthError(result.error, "Check the code or request a new one.");
+}
+
 export async function signInWithEmail(
   email: string,
   password: string
@@ -315,6 +330,7 @@ export async function signInWithEmail(
       throw toAuthError(result.error, "Sign in failed.");
     }
     const user = await refreshWebSession();
+    if (!user) throw new AuthError("No sign-in session was saved. Allow cookies for this site and try again.", "missing_session");
     setState({ ready: true, user });
     return;
   }
@@ -344,6 +360,7 @@ export async function signUpWithEmail(
       throw toAuthError(result.error, "Registration failed.");
     }
     const user = await refreshWebSession();
+    if (!user) throw new AuthError("Check your email to verify your account, then sign in to complete registration.", "email_not_verified");
     setState({ ready: true, user });
     return;
   }
@@ -361,11 +378,13 @@ export async function signUpWithEmail(
 export async function signInWithGoogle(): Promise<void> {
   if (Platform.OS === "web") {
     const { adapter } = loadWebAuth();
-    const callbackURL = `${window.location.origin}/`;
+    const callbackURL = new URL("/", window.location.origin);
+    const next = new URLSearchParams(window.location.search).get("next");
+    if (next && /^\/(?![\/\\])/.test(next)) callbackURL.searchParams.set("next",next);
     const result = await adapter.signIn.social({
       provider: "google",
-      callbackURL,
-      errorCallbackURL: `${callbackURL}?auth_error=google`,
+      callbackURL: callbackURL.href,
+      errorCallbackURL: `${window.location.origin}/?auth_error=google`,
     });
     if (result?.error) {
       throw toAuthError(result.error, "Google sign-in failed.");
@@ -440,12 +459,19 @@ export async function resetPassword(
   );
 }
 
+let tokenRequest: Promise<string | null> | undefined;
+subscribeAuth(() => { tokenRequest = undefined; });
 export async function getAuthToken(): Promise<string | null> {
   if (Platform.OS === "web") {
     try {
       const { getJWTToken } = loadWebAuth();
-      const token = await getJWTToken();
-      return token || null;
+      if (!tokenRequest) {
+        const request = getJWTToken().finally(() => {
+          if (tokenRequest === request) tokenRequest = undefined;
+        });
+        tokenRequest = request;
+      }
+      return (await tokenRequest) || null;
     } catch {
       return null;
     }
@@ -507,8 +533,11 @@ export const initAuth = (): Promise<void> => {
 
       if (typeof window !== "undefined") {
         window.addEventListener("focus", () => {
+          const previous = state;
           void refreshWebSession()
-            .then((user) => setState({ ready: true, user }))
+            .then((user) => {
+              if (state === previous) setState({ ready: true, user });
+            })
             .catch(() => undefined);
         });
       }

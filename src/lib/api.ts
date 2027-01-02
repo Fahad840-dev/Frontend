@@ -1,75 +1,9 @@
-import Constants from "expo-constants";
-import { Platform } from "react-native";
+import {API_BASE_URL} from "@/lib/apiUrl";
+export {API_BASE_URL,resolveApiBaseUrl} from "@/lib/apiUrl";
 import type { ImageSourcePropType } from "react-native";
-import { getAuthToken } from "@/lib/auth";
+import { getAuthToken, getAuthUser, subscribeAuth } from "@/lib/auth";
 import { getRoleMeta } from "@/lib/roles";
 import type { RoleKey } from "@/lib/roles";
-
-const DEFAULT_API_PORT = 8000;
-
-const getExpoDevHost = (): string | null => {
-  const constants = Constants as unknown as {
-    expoConfig?: { hostUri?: string };
-    expoGoConfig?: { debuggerHost?: string };
-    manifest2?: { extra?: { expoGo?: { debuggerHost?: string } } };
-  };
-
-  const hostUri =
-    constants.expoConfig?.hostUri ||
-    constants.expoGoConfig?.debuggerHost ||
-    constants.manifest2?.extra?.expoGo?.debuggerHost;
-
-  if (!hostUri) {
-    return null;
-  }
-
-  const host = hostUri.split("/")[0].split(":")[0];
-  return host || null;
-};
-
-const isLoopbackHost = (host: string | null | undefined) =>
-  !host || host === "localhost" || host === "127.0.0.1";
-
-const isLoopbackUrl = (url: string) =>
-  /^https?:\/\/(localhost|127\.0\.0\.1)(?::\d+)?(?:\/|$)/i.test(url);
-
-export const resolveApiBaseUrl = (): string => {
-  const configured = process.env.EXPO_PUBLIC_API_URL
-    ?.trim()
-    .replace(/\/+$/, "");
-  const expoHost = getExpoDevHost();
-
-  if (configured) {
-    if (Platform.OS !== "web" && isLoopbackUrl(configured)) {
-      if (!isLoopbackHost(expoHost)) {
-        return `http://${expoHost}:${DEFAULT_API_PORT}`;
-      }
-      if (Platform.OS === "android") {
-        return `http://10.0.2.2:${DEFAULT_API_PORT}`;
-      }
-    }
-    return configured;
-  }
-
-  if (Platform.OS === "web" && typeof window !== "undefined") {
-    const { hostname, protocol } = window.location;
-    if (!isLoopbackHost(hostname)) {
-      return `${protocol}//${hostname}:${DEFAULT_API_PORT}`;
-    }
-  }
-
-  if (!isLoopbackHost(expoHost)) {
-    return `http://${expoHost}:${DEFAULT_API_PORT}`;
-  }
-
-  if (Platform.OS === "android") {
-    return `http://10.0.2.2:${DEFAULT_API_PORT}`;
-  }
-
-  return `http://localhost:${DEFAULT_API_PORT}`;
-};
-
-export const API_BASE_URL = resolveApiBaseUrl();
 
 export interface AndroidReleaseBuild {
   id: string;
@@ -157,6 +91,9 @@ export type EmergencyType =
   | "other";
 
 export interface ServerProfile {
+  requested_staff_role?: string;
+  staff_declined_at?: string;
+  is_verified?: boolean;
   id: number;
   full_name: string;
   email: string;
@@ -174,15 +111,16 @@ export interface PendingSignupProfile {
 export interface ApiVehicle {
   id: number;
   model_name: string;
+  vehicle_type: "car" | "scooter";
   year: number | null;
   plate_number: string | null;
-  battery_soh: number;
-  range_km: number;
+  battery_soh: number | null;
+  range_km: number | null;
   location: string;
   image_key: ImageKey;
   color_hex: string;
   photo_data?: string | null;
-  health_label: string;
+  health_label: string | null;
 }
 
 export interface EVVehicle {
@@ -295,107 +233,6 @@ export const VEHICLE_ASSETS: Record<
   },
 };
 
-export const INITIAL_VEHICLES: EVVehicle[] = [
-  {
-    id: "byd-atto-3",
-    name: "BYD Atto 3",
-    color: "#ef4444",
-    soh: 96,
-    rangeKm: 410,
-    location: "Model Town, Lahore",
-    healthLabel: "EXCELLENT",
-    imageKey: "byd-atto-3",
-    vehicleType: "car",
-  },
-  {
-    id: "mg-zs-ev",
-    name: "MG ZS EV",
-    color: "#2563eb",
-    soh: 92,
-    rangeKm: 320,
-    location: "Gulberg III, Lahore",
-    healthLabel: "VERY GOOD",
-    imageKey: "mg-zs-ev",
-    vehicleType: "car",
-  },
-  {
-    id: "changan-deepal-s07",
-    name: "Changan Deepal S07",
-    color: "#f97316",
-    soh: 95,
-    rangeKm: 485,
-    location: "DHA Phase 6, Lahore",
-    healthLabel: "EXCELLENT",
-    imageKey: "deepal-s07",
-    vehicleType: "car",
-  },
-  {
-    id: "byd-seal",
-    name: "BYD Seal",
-    color: "#334155",
-    soh: 98,
-    rangeKm: 520,
-    location: "Johar Town, Lahore",
-    healthLabel: "EXCELLENT",
-    imageKey: "byd-seal",
-    vehicleType: "car",
-  },
-  {
-    id: "crown",
-    name: "Crown",
-    color: "#00c389",
-    soh: 95,
-    rangeKm: 95,
-    location: "Model Town, Lahore",
-    healthLabel: "EXCELLENT",
-    imageKey: "crown",
-    vehicleType: "scooter",
-  },
-  {
-    id: "crown-pro",
-    name: "Crown Pro",
-    color: "#334155",
-    soh: 97,
-    rangeKm: 130,
-    location: "Gulberg, Lahore",
-    healthLabel: "EXCELLENT",
-    imageKey: "crown-pro",
-    vehicleType: "scooter",
-  },
-  {
-    id: "eev-s1",
-    name: "EEV S1",
-    color: "#0284c7",
-    soh: 93,
-    rangeKm: 100,
-    location: "Johar Town, Lahore",
-    healthLabel: "EXCELLENT",
-    imageKey: "eev-s1",
-    vehicleType: "scooter",
-  },
-  {
-    id: "eev-s2",
-    name: "EEV S2",
-    color: "#dc2626",
-    soh: 96,
-    rangeKm: 140,
-    location: "DHA Phase 5, Lahore",
-    healthLabel: "EXCELLENT",
-    imageKey: "eev-s2",
-    vehicleType: "scooter",
-  },
-  {
-    id: "eev-genz",
-    name: "EEV Gen-Z",
-    color: "#0f766e",
-    soh: 98,
-    rangeKm: 115,
-    location: "Faisal Town, Lahore",
-    healthLabel: "EXCELLENT",
-    imageKey: "eev-genz",
-    vehicleType: "scooter",
-  },
-];
 
 export const ISSUE_CATEGORIES: {
   value: IssueCategory;
@@ -413,47 +250,6 @@ export const ISSUE_CATEGORIES: {
   { value: "software", label: "Software / Diagnostics", minBudget: 1500, defaultBudget: 2500 },
 ];
 
-export const DEFAULT_SERVICE_REQUESTS: ServiceIssue[] = [
-  {
-    id: -1,
-    vehicle_id: null,
-    vehicle_name: "BYD Atto 3",
-    title: "Brake inspection",
-    category: "brakes",
-    description:
-      "Front and rear regenerative brake pad inspection, rotor check, and fluid level check.",
-    offer_pkr: 3000,
-    location: "Model Town, Lahore",
-    status: "open",
-    created_at: "",
-  },
-  {
-    id: -2,
-    vehicle_id: null,
-    vehicle_name: "Yadea G5",
-    title: "Battery health check",
-    category: "battery",
-    description:
-      "Full cell voltage balance scan, SOH diagnostic report, and charging port inspection.",
-    offer_pkr: 2500,
-    location: "Gulberg, Lahore",
-    status: "assigned",
-    created_at: "",
-  },
-  {
-    id: -3,
-    vehicle_id: null,
-    vehicle_name: "BYD Atto 3",
-    title: "General service",
-    category: "general",
-    description:
-      "Routine EV maintenance checkup including tires, cabin air filter, coolant, and diagnostics.",
-    offer_pkr: 5000,
-    location: "Johar Town, Lahore",
-    status: "resolved",
-    created_at: "",
-  },
-];
 
 export const formatIssueStatus = (status: ServiceIssue["status"]) => {
   switch (status) {
@@ -483,13 +279,13 @@ export const mapApiVehicle = (v: ApiVehicle): EVVehicle => ({
   serverId: v.id,
   name: v.model_name,
   color: v.color_hex,
-  soh: v.battery_soh,
-  rangeKm: v.range_km,
+  soh: v.battery_soh ?? 0,
+  rangeKm: v.range_km ?? 0,
   location: v.location,
-  healthLabel: v.health_label,
+  healthLabel: v.health_label ?? "Not added",
   imageKey: VEHICLE_ASSETS[v.image_key] ? v.image_key : "byd-atto-3",
   photoData: v.photo_data ?? null,
-  vehicleType: VEHICLE_ASSETS[v.image_key]?.type || "car",
+  vehicleType: v.vehicle_type,
   plateNumber: v.plate_number,
   year: v.year,
 });
@@ -532,7 +328,29 @@ const readErrorDetail = (data: unknown, fallback: string): string => {
   return fallback;
 };
 
-export async function apiRequest<T>(
+// Concurrent widgets often request the same authenticated resource.
+const reads = new Map<string, Promise<unknown>>();
+export function invalidateReads() { reads.clear(); }
+subscribeAuth(invalidateReads);
+
+export function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
+  if (Object.keys(options).length || !getAuthUser()) {
+    if (options.method && options.method !== "GET") {
+      invalidateReads();
+      return sendRequest<T>(path, options).finally(invalidateReads);
+    }
+    return sendRequest<T>(path, options);
+  }
+  const existing = reads.get(path);
+  if (existing) return existing as Promise<T>;
+  const request = sendRequest<T>(path, options).finally(() => {
+    if (reads.get(path) === request) reads.delete(path);
+  });
+  reads.set(path, request);
+  return request;
+}
+
+async function sendRequest<T>(
   path: string,
   options: RequestInit = {}
 ): Promise<T> {
@@ -546,12 +364,16 @@ export async function apiRequest<T>(
   }
 
   let response: Response;
+  const timeout = typeof AbortSignal !== "undefined" && AbortSignal.timeout
+    ? AbortSignal.timeout(30000) : undefined;
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
       ...options,
+      signal: options.signal ?? timeout,
       headers,
     });
   } catch {
+    if (timeout?.aborted) throw new ApiError("The server took too long. Refresh to check the result before retrying.", 0);
     throw new ApiError(
       `Cannot reach the server at ${API_BASE_URL}. Check your connection and API URL.`,
       0
@@ -562,7 +384,10 @@ export async function apiRequest<T>(
     return undefined as T;
   }
 
-  const data = await response.json().catch(() => null);
+  const data = await response.json().catch(() => {
+    if (response.ok) throw new ApiError("The API returned an unreadable response. Refresh and try again.", 502);
+    return null;
+  });
 
   if (!response.ok) {
     throw new ApiError(

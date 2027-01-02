@@ -1,2 +1,1 @@
-﻿export { default } from "../../screens/mechanic/PartnerDashboardScreen";
-
+export { Provider as default } from "@/components/Dispatch";

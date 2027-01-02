@@ -23,7 +23,7 @@ import {
 } from "@/lib/auth";
 import type { PendingSignupProfile, UserRole } from "@/lib/api";
 import { ROLE_META, SELF_SIGNUP_STAFF_ROLES } from "@/lib/roles";
-import { getDownloadPageUrl, IS_STAFF_PORTAL } from "@/lib/variant";
+import { getDownloadPageUrl, IS_STAFF_PORTAL, IS_WEB } from "@/lib/variant";
 import {
   BoltIcon,
   EyeIcon,
@@ -243,7 +243,7 @@ export default function AuthScreen({ onPendingSignup }: AuthScreenProps) {
       onPendingSignup({
         full_name: trimmedName,
         phone: trimmedPhone || undefined,
-        role: IS_STAFF_PORTAL ? role : "ev_owner",
+        role: IS_STAFF_PORTAL || (IS_WEB && SELF_SIGNUP_STAFF_ROLES.includes(role)) ? role : "ev_owner",
       });
       await signUpWithEmail(trimmedEmail, registerPassword, trimmedName);
       setRegisterPassword("");
@@ -339,16 +339,16 @@ export default function AuthScreen({ onPendingSignup }: AuthScreenProps) {
                 </Text>
               </View>
 
-              {IS_STAFF_PORTAL && (
+              {(IS_STAFF_PORTAL || IS_WEB) && (
                 <View style={styles.portalCallout}>
                   <Text style={styles.portalCalloutText}>
-                    Are you an EV owner? Use the EV Care Android app.
+                    Sign in with your EV owner account or approved staff account.
                   </Text>
                   <Pressable
                     onPress={() => void Linking.openURL(getDownloadPageUrl())}
                   >
                     <Text style={styles.portalCalloutLink}>
-                      Download Android App & View Updates
+                    View EV Care updates
                     </Text>
                   </Pressable>
                 </View>
@@ -480,11 +480,11 @@ export default function AuthScreen({ onPendingSignup }: AuthScreenProps) {
                 </Text>
               </View>
 
-              {IS_STAFF_PORTAL && (
+              {(IS_STAFF_PORTAL || IS_WEB) && (
                 <View style={styles.field}>
-                  <Text style={styles.label}>Staff Role</Text>
+                  <Text style={styles.label}>Account type</Text>
                   <View style={styles.roleGrid}>
-                    {SELF_SIGNUP_STAFF_ROLES.map((key) => {
+                    {(["ev_owner", ...SELF_SIGNUP_STAFF_ROLES] as UserRole[]).map((key) => {
                       const active = role === key;
                       return (
                         <Pressable
@@ -1000,4 +1000,3 @@ const styles = StyleSheet.create({
     color: "#5b6b73",
   },
 });
-

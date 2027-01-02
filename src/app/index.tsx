@@ -6,20 +6,23 @@ import {
   Text,
   View,
 } from "react-native";
-import { useRouter } from "expo-router";
+import { useRouter, Redirect, useLocalSearchParams } from "expo-router";
 import type { Href } from "expo-router";
-import { API_BASE_URL, formatRole } from "@/lib/api";
+import { formatRole } from "@/lib/api";
 import type { PendingSignupProfile, ServerProfile } from "@/lib/api";
 import {
+  getAuthUser,
   getAuthToken,
   signOut,
   useAuth,
 } from "@/lib/auth";
 import type { AuthUser } from "@/lib/auth";
-import { getRoleHome, getRoleMeta } from "@/lib/roles";
-import { clearSessionProfile, setSessionProfile } from "@/lib/session";
+import { SELF_SIGNUP_STAFF_ROLES, getRoleHome, getRoleMeta } from "@/lib/roles";
+import { clearSessionProfile, fetchSessionProfile, useCachedProfile } from "@/lib/session";
 import { colors, radius } from "@/lib/theme";
-import { EXPECTED_CLIENT, EXPECTED_PLATFORM } from "@/lib/variant";
+import { EXPECTED_CLIENT, EXPECTED_PLATFORM, IS_WEB } from "@/lib/variant";
+import { canOpenStaffPage } from "@/components/staffLinks";
+import AccountGate from "@/components/AccountGate";
 import AuthScreen from "@/components/AuthScreen";
 import DashboardScreen from "@/components/DashboardScreen";
 import PlatformGate from "@/components/PlatformGate";
@@ -39,67 +42,23 @@ function StaffHomeRedirect({ role }: { role: string }) {
 }
 
 export default function IndexScreen() {
+  const {next}=useLocalSearchParams<{next?:string}>();
   const pendingSignupRef = useRef<PendingSignupProfile | null>(null);
   const { ready, user } = useAuth();
-  const [profile, setProfile] = useState<ServerProfile | null>(null);
+  const profile = useCachedProfile();
   const [syncError, setSyncError] = useState("");
 
   const syncProfileWithServer = useCallback(
     async (authUser: AuthUser, pending?: PendingSignupProfile | null) => {
       setSyncError("");
-      const body: Record<string, unknown> = { client: EXPECTED_CLIENT };
-      if (pending) {
-        body.full_name = pending.full_name;
-        body.phone = pending.phone;
-        body.role = pending.role;
-      } else if (authUser.name) {
-        body.full_name = authUser.name;
-      }
-
-      for (let attempt = 0; attempt < 2; attempt++) {
-        try {
-          const idToken = await getAuthToken();
-          if (!idToken) {
-            setSyncError("Please sign in again to continue.");
-            return;
-          }
-          const response = await fetch(`${API_BASE_URL}/auth/sync`, {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${idToken}`,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify(body),
-          });
-
-          if (response.status >= 500 && attempt === 0) {
-            await new Promise((r) => setTimeout(r, 600));
-            continue;
-          }
-
-          if (!response.ok) {
-            const errorBody = await response.json().catch(() => null);
-            setSyncError(
-              errorBody?.detail ||
-                `Unable to load your profile right now (${response.status}).`
-            );
-            return;
-          }
-
-          const data: ServerProfile = await response.json();
-          setSessionProfile(data);
-          setProfile(data);
-          setSyncError("");
-          return;
-        } catch {
-          if (attempt === 0) {
-            await new Promise((r) => setTimeout(r, 600));
-            continue;
-          }
-          setSyncError(
-            "Cannot reach the server right now. Check your connection and try again."
-          );
+      try {
+        await fetchSessionProfile(true, pending);
+        if (getAuthUser() === authUser) {
+          pendingSignupRef.current = null;
+          if (IS_WEB) { try { sessionStorage.removeItem("ev-signup"); } catch {} }
         }
+      } catch (err) {
+        if (getAuthUser() === authUser) setSyncError(err instanceof Error ? err.message : "Could not load your profile.");
       }
     },
     []
@@ -108,24 +67,27 @@ export default function IndexScreen() {
   useEffect(() => {
     if (ready) {
       if (user) {
-        const pending = pendingSignupRef.current;
-        pendingSignupRef.current = null;
-        setProfile(null);
-        setSyncError("");
-        void syncProfileWithServer(user, pending);
+        let pending = pendingSignupRef.current;
+        if (IS_WEB) {
+          try {
+            const saved = JSON.parse(sessionStorage.getItem("ev-signup") || "null");
+            if (saved) pending = saved.email === user.email && saved.until > Date.now() ? saved.profile : null;
+          } catch {}
+        }
+
+        if (!profile) void syncProfileWithServer(user, pending);
       } else {
         clearSessionProfile();
-        setProfile(null);
         setSyncError("");
       }
     }
-  }, [ready, user, syncProfileWithServer]);
+  }, [ready, user, profile, syncProfileWithServer]);
 
   const handleSignOut = async () => {
     try {
+      pendingSignupRef.current = null;
       await signOut();
       clearSessionProfile();
-      setProfile(null);
       setSyncError("");
     } catch {
       setSyncError("Could not sign out. Please try again.");
@@ -150,6 +112,15 @@ export default function IndexScreen() {
     );
   }
 
+  if (IS_WEB && ((!profile && syncError) || profile?.role === "pending" || profile?.is_verified===false)) {
+    return <AccountGate profile={profile} error={syncError}
+      retry={role => void syncProfileWithServer(user,role && profile ? {
+        full_name:profile.full_name, role,
+      } : pendingSignupRef.current)}
+      onSignOut={() => void handleSignOut()}
+    />;
+  }
+
   if (!profile) {
     if (!syncError) {
       return (
@@ -166,7 +137,7 @@ export default function IndexScreen() {
           <Text style={styles.errorText}>{syncError}</Text>
           <Pressable
             style={styles.primaryBtn}
-            onPress={() => void syncProfileWithServer(user, null)}
+            onPress={() => void syncProfileWithServer(user, pendingSignupRef.current)}
           >
             <Text style={styles.primaryBtnText}>Retry</Text>
           </Pressable>
@@ -183,6 +154,20 @@ export default function IndexScreen() {
 
   const meta = getRoleMeta(profile.role);
 
+  if (profile.role === "pending") {
+    return <View style={styles.gatePage}><View style={styles.errorCard}>
+      <Text style={styles.errorTitle}>{profile.staff_declined_at ? "Application declined" : profile.requested_staff_role ? "Awaiting staff approval" : "Choose your account type"}</Text>
+      {profile.staff_declined_at ? <Text>Contact the administrator for review. Online reapplication is closed.</Text> :
+        profile.requested_staff_role ? <>
+          <Text>{formatRole(profile.requested_staff_role)} · {profile.is_verified ? "An administrator must approve your application before you can work." : "Verify your email and sign in again before administrator review."}</Text>
+          <Pressable onPress={() => void syncProfileWithServer(user)}><Text>Check status</Text></Pressable>
+        </> : (["ev_owner", ...SELF_SIGNUP_STAFF_ROLES] as PendingSignupProfile["role"][]).map(role =>
+          <Pressable key={role} style={styles.secondaryBtn} onPress={() => void syncProfileWithServer(user,{role,full_name:profile.full_name})}><Text>{formatRole(role)}</Text></Pressable>)}
+      {!!syncError && <Text>{syncError}</Text>}
+      <Pressable style={styles.secondaryBtn} onPress={() => void handleSignOut()}><Text>Sign out</Text></Pressable>
+    </View></View>;
+  }
+
   if (!meta) {
     return (
       <PlatformGate
@@ -193,7 +178,7 @@ export default function IndexScreen() {
     );
   }
 
-  if (meta.platform !== EXPECTED_PLATFORM) {
+  if (!IS_WEB && meta.platform !== EXPECTED_PLATFORM) {
     const kind =
       meta.platform === "owner" ? "owner-on-web" : "staff-on-app";
     return (
@@ -205,6 +190,13 @@ export default function IndexScreen() {
     );
   }
 
+  if (IS_WEB && typeof next === "string") {
+    const path = next.split("?")[0];
+    const ownerRoutes = ["/garage","/stations","/maintenance","/invoices","/tracking","/request-mechanic","/partner-matching"];
+    if ((meta.platform === "owner" && ownerRoutes.includes(path)) || canOpenStaffPage(profile.role,path)) {
+      return <Redirect href={next as Href}/>;
+    }
+  }
   if (meta.platform === "staff") {
     return <StaffHomeRedirect role={profile.role} />;
   }

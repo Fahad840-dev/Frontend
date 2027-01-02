@@ -1,1 +1,1 @@
-export { default } from "../../screens/roadside/RoadsideDashboardScreen";
+export { Provider as default } from "@/components/Dispatch";

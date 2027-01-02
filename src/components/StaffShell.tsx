@@ -18,26 +18,8 @@ import type { RoleKey } from "@/lib/roles";
 import { clearSessionProfile } from "@/lib/session";
 import { colors, radius } from "@/lib/theme";
 
-interface NavItem {
-  href: string;
-  label: string;
-}
-
-const NAV_BY_ROLE: Record<RoleKey, NavItem[]> = {
-  ev_owner: [],
-  mechanic: [
-    { href: "/mechanic-requests", label: "Requests" },
-    { href: "/pricing", label: "Pricing" },
-  ],
-  partner: [
-    { href: "/partner-dashboard", label: "Dashboard" },
-    { href: "/partner-garage", label: "Garage Profile" },
-    { href: "/pricing", label: "Pricing" },
-  ],
-  roadside_partner: [{ href: "/roadside", label: "Dispatch" }],
-  station_operator: [{ href: "/station", label: "My Station" }],
-  admin: [{ href: "/rules", label: "Maintenance Rules" }],
-};
+import { NAV_BY_ROLE } from "./staffLinks";
+export { NAV_BY_ROLE };
 
 const PAGE_TITLES: Record<string, string> = {
   "/mechanic-requests": "Requests",
@@ -46,6 +28,7 @@ const PAGE_TITLES: Record<string, string> = {
   "/partner-garage": "Garage Profile",
   "/roadside": "Roadside Dispatch",
   "/station": "My Station",
+  "/applications": "Staff applications",
   "/rules": "Maintenance Rules",
 };
 

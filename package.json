@@ -39,9 +39,10 @@
     "android": "cross-env EXPO_PUBLIC_APP_VARIANT=owner expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "build:web": "cross-env EXPO_PUBLIC_APP_VARIANT=staff expo export --platform web",
+    "build:web": "cross-env EXPO_PUBLIC_APP_VARIANT=owner expo export --platform web",
     "build:dev": "eas build -p android --profile development",
     "build:apk": "eas build -p android --profile production",
+    "test:web-navigation": "node scripts/web-navigation.mjs",
     "typecheck": "tsc --noEmit"
   },
   "private": true

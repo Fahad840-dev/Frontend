@@ -1,15 +1,13 @@
+import { Platform } from "react-native";
+
 export type AppVariant = "owner" | "staff";
 
-export const APP_VARIANT: AppVariant =
-  process.env.EXPO_PUBLIC_APP_VARIANT?.trim().toLowerCase() === "staff"
-    ? "staff"
-    : "owner";
-
-export const IS_OWNER_APP = APP_VARIANT === "owner";
-export const IS_STAFF_PORTAL = APP_VARIANT === "staff";
-
-export const EXPECTED_PLATFORM: AppVariant = APP_VARIANT;
-export const EXPECTED_CLIENT = IS_OWNER_APP ? "owner_app" : "staff_web";
+export const APP_VARIANT: AppVariant = "owner";
+export const IS_WEB = Platform.OS === "web";
+export const IS_OWNER_APP = true;
+export const IS_STAFF_PORTAL = false;
+export const EXPECTED_PLATFORM: AppVariant = "owner";
+export const EXPECTED_CLIENT = IS_WEB ? "web" : "owner_app";
 
 export const STAFF_PORTAL_URL = "https://evcare-web.vercel.app";
 export const DOWNLOAD_PAGE_PATH = "/download";

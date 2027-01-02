@@ -1,5 +1,10 @@
 {
-  "buildCommand": "npm run build:web",
+  "buildCommand": "npm run typecheck && npm run build:web && node scripts/check-release.mjs",
   "outputDirectory": "dist",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
 }

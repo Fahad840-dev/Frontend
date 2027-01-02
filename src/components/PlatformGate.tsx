@@ -6,7 +6,7 @@ import {
   STAFF_PORTAL_URL,
 } from "@/lib/variant";
 
-export type GateKind = "owner-on-web" | "staff-on-app" | "unsupported";
+export type GateKind = "owner-on-web" | "staff-on-app" | "unsupported" | "pending-approval";
 
 interface PlatformGateProps {
   kind: GateKind;
@@ -21,14 +21,19 @@ export default function PlatformGate({
 }: PlatformGateProps) {
   const isOwnerOnWeb = kind === "owner-on-web";
   const isStaffOnApp = kind === "staff-on-app";
+  const isPending = kind === "pending-approval";
 
-  const title = isOwnerOnWeb
+  const title = isPending
+    ? "Staff application awaiting approval"
+    : isOwnerOnWeb
     ? "EV Owners use the EV Care Android app."
     : isStaffOnApp
       ? "This is a staff account."
       : "This account role is not supported.";
 
-  const description = isOwnerOnWeb
+  const description = isPending
+    ? "Your account is saved. An administrator must approve your staff role before you can access staff features."
+    : isOwnerOnWeb
     ? "Download the EV Care Android app to manage your vehicle, book service, and track help live."
     : isStaffOnApp
       ? `Sign in at EV Care Portal to manage your work.\n${STAFF_PORTAL_URL}`

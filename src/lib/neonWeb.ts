@@ -23,6 +23,10 @@ export interface NeonWebSessionResult {
 }
 
 export interface NeonWebClient {
+  emailOtp: {
+    sendVerificationOtp(input: {email: string; type: "email-verification"}): Promise<{error?: NeonWebError | null}>;
+    verifyEmail(input: {email: string; otp: string}): Promise<{error?: NeonWebError | null}>;
+  };
   getSession: () => Promise<NeonWebSessionResult>;
   signIn: {
     email: (input: {

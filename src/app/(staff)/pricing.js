@@ -1,1 +1,1 @@
-export { default } from "../../screens/portal/PricingScreen";
+export { Pricing as default } from "@/components/Dispatch";

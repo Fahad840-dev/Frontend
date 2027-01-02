@@ -2,6 +2,7 @@ import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { Redirect, Stack } from "expo-router";
 import { getRoleMeta } from "@/lib/roles";
 import { useSessionProfile } from "@/lib/session";
+import { SignInRedirect } from "@/components/SignInRedirect";
 import { colors } from "@/lib/theme";
 
 export default function OwnerLayout() {
@@ -15,7 +16,9 @@ export default function OwnerLayout() {
     );
   }
 
-  if (!profile || getRoleMeta(profile.role)?.platform !== "owner") {
+  if (!profile) return <SignInRedirect/>;
+  if (profile.is_verified===false) return <Redirect href="/"/>;
+  if (getRoleMeta(profile.role)?.platform !== "owner") {
     return <Redirect href="/" />;
   }
 
